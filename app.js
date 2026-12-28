@@ -254,3 +254,52 @@ function downloadCleanPdf() {
   win.document.close();
   win.print();
 }
+// Pametni padajuci izbornik za drzave, gradove i luke na mobitelu
+(function setupQuickPickers() {
+  const popularPlaces = [
+    "Croatia (Zagreb / Split / Rijeka)",
+    "United States (New York / Houston / Miami / Los Angeles)",
+    "Singapore (Changi Airport / Port of Singapore)",
+    "Germany (Frankfurt / Munich / Hamburg)",
+    "United Arab Emirates (Dubai / Abu Dhabi / Fujairah)",
+    "United Kingdom (London / Southampton / Aberdeen)",
+    "Netherlands (Amsterdam / Rotterdam)",
+    "Spain (Madrid / Barcelona / Valencia / Las Palmas)",
+    "Italy (Rome / Milan / Genoa / Trieste)",
+    "France (Paris CDG / Marseille)",
+    "Norway (Oslo / Bergen / Stavanger)",
+    "Greece (Athens / Piraeus)",
+    "Turkey (Istanbul / Izmir)",
+    "Qatar (Doha)",
+    "Saudi Arabia (Jeddah / Dammam)",
+    "Philippines (Manila / Cebu)",
+    "India (Mumbai / New Delhi / Chennai)",
+    "China (Shanghai / Ningbo / Hong Kong)",
+    "Japan (Tokyo / Yokohama / Osaka)",
+    "South Korea (Seoul / Busan)",
+    "Australia (Sydney / Melbourne / Perth)",
+    "Canada (Toronto / Vancouver / Montreal)",
+    "Brazil (Sao Paulo / Santos)",
+    "Panama (Panama City / Balboa / Colon)",
+    "Egypt (Cairo / Suez / Port Said)",
+    "South Africa (Cape Town / Durban)"
+  ];
+
+  ["originInput", "destInput"].forEach((inputId) => {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+
+    const select = document.createElement("select");
+    select.style.marginTop = "6px";
+    select.innerHTML = '<option value="">▼ Quick select Country, City or Port...</option>' +
+      popularPlaces.map((p) => '<option value="' + p + '">' + p + '</option>').join("");
+
+    select.addEventListener("change", () => {
+      if (select.value) {
+        input.value = select.value;
+      }
+    });
+
+    input.parentNode.appendChild(select);
+  });
+})();
