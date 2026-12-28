@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorldEntry — Global Visa, Travel, Seafarer & Transit Navigator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="logo-dot"></span>
+        <span class="brand-name">WorldEntry</span>
+        <span class="visitor-pill" id="visitorCounter">Visitors: 1,240 | Today: 34</span>
+      </div>
+      <div class="topbar-actions">
+        <a href="#toolsSection" class="nav-link">More Tools</a>
+        <select id="languageSelect" aria-label="Select Language">
+          <option value="en">🌐 English</option>
+          <option value="hr">🇭🇷 Hrvatski</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="pt">🇵🇹 Português</option>
+          <option value="pl">🇵🇱 Polski</option>
+          <option value="nl">🇳🇱 Nederlands</option>
+          <option value="tr">🇹🇷 Türkçe</option>
+          <option value="ar">🇸🇦 العربية</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="ko">🇰🇷 한국어</option>
+          <option value="hi">🇮🇳 हिन्दी</option>
+          <option value="tl">🇵🇭 Filipino</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <section class="clock-bar">
+    <div class="container clock-grid" id="worldClockGrid">
+      <div class="clock-item"><strong>UTC / Ship</strong><span id="clock-utc">--:--</span></div>
+      <div class="clock-item"><strong>Zagreb / EU</strong><span id="clock-eu">--:--</span></div>
+      <div class="clock-item"><strong>Singapore</strong><span id="clock-sg">--:--</span></div>
+      <div class="clock-item"><strong>New York</strong><span id="clock-ny">--:--</span></div>
+      <div class="clock-item"><strong>Dubai</strong><span id="clock-dxb">--:--</span></div>
+      <div class="clock-item"><strong>Tokyo</strong><span id="clock-tyo">--:--</span></div>
+    </div>
+  </section>
+
+  <main class="container">
+
+    <section class="hero">
+      <h1 id="heroTitle">Global Entry, Visa, Seafarer & Airport Protocol</h1>
+      <p id="heroSub">Step-by-step instructions, official forms, war/piracy risk alerts, customs rules, and airport smoking/transit guides for every country.</p>
+    </section>
+
+    <section class="card search-card">
+      <form id="entryForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="originInput">Departing From / Citizenship</label>
+            <input type="text" id="originInput" placeholder="e.g. Croatia, Germany, Philippines..." required />
+          </div>
+
+          <div class="field">
+            <label for="destInput">Destination Country / Port</label>
+            <input type="text" id="destInput" placeholder="e.g. United States, Singapore, UAE..." required />
+          </div>
+
+          <div class="field">
+            <label for="purposeSelect">Purpose of Travel</label>
+            <select id="purposeSelect" required>
+              <option value="tourism">Tourism / Short Visit</option>
+              <option value="work">Work / Employment & Relocation</option>
+              <option value="study">Education / University / Student</option>
+              <option value="seafarer">Seafarer / Crew Join & Sign-Off</option>
+              <option value="nomad">Digital Nomad / Long Stay</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="flightInput">Flight No. or Transit Airport (Optional)</label>
+            <input type="text" id="flightInput" placeholder="e.g. AF182, Singapore Changi, Paris CDG..." />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="searchBtn">
+          Get Complete Step-by-Step Protocol
+        </button>
+      </form>
+    </section>
+
+    <section id="resultsArea" class="hidden">
+
+      <div class="security-banner" id="securityBanner">
+        <strong>Security & Route Status:</strong> <span id="securityText">Checking route safety...</span>
+      </div>
+
+      <div class="card">
+        <div class="badge-free">FREE PREVIEW — PHASE 1 & TRANSIT INFO</div>
+        <h2 id="previewTitle">Before Departure, Customs & Airport Guide</h2>
+        <div id="freeProtocolOutput" class="protocol-text"></div>
+      </div>
+
+      <div class="card unlock-card" id="paywallCard">
+        <div class="badge-pro">COMPLETE EXECUTION DOSSIER</div>
+        <h3>Unlock Full Institution Roadmap, Official Forms & Downloadable PDF</h3>
+        <ul class="check-list">
+          <li>Exact institutions to visit upon arrival (Immigration, Port Authority, Tax ID, Bank, DMV)</li>
+          <li>Direct links to official government visa, passport & ID forms with field-by-field instructions</li>
+          <li>Ready-to-sign letters & declarations (OKTB, Cover Letter, Sponsorship, Consent)</li>
+          <li>Clean printable PDF download for offline use at sea or in transit</li>
+        </ul>
+        <button type="button" class="btn-unlock" id="unlockFullBtn">
+          Unlock Full Protocol & PDF Download
+        </button>
+      </div>
+
+      <div class="card hidden" id="unlockedCard">
+        <div class="section-head">
+          <span class="badge-verified">FULL PROTOCOL UNLOCKED</span>
+          <button type="button" class="btn-download" id="downloadPdfBtn">⬇ Download Complete PDF</button>
+        </div>
+        <div id="fullProtocolOutput" class="protocol-text"></div>
+      </div>
+
+    </section>
+
+    <section class="card currency-card">
+      <div class="section-head">
+        <h2>💱 Daily Live Currency Converter & Customs Limit Check</h2>
+        <span id="rateDate" class="muted-note">Updating daily rates...</span>
+      </div>
+      <div class="converter-row">
+        <input type="number" id="amountInput" value="100" min="0" step="any" />
+        <select id="fromCurrency">
+          <option value="EUR" selected>EUR (€)</option>
+          <option value="USD">USD ($)</option>
+          <option value="SGD">SGD (S$)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="CHF">CHF</option>
+          <option value="AED">AED</option>
+          <option value="JPY">JPY (¥)</option>
+          <option value="PHP">PHP (₱)</option>
+        </select>
+        <span>→</span>
+        <select id="toCurrency">
+          <option value="USD" selected>USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="SGD">SGD (S$)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="CHF">CHF</option>
+          <option value="AED">AED</option>
+          <option value="JPY">JPY (¥)</option>
+          <option value="PHP">PHP (₱)</option>
+        </select>
+        <div class="conversion-result" id="conversionOutput">--</div>
+      </div>
+    </section>
+
+    <section class="sponsor-box" id="sponsorSlot">
+      <div class="sponsor-label">SPONSORED PARTNER</div>
+      <p>Need global travel health insurance, eSIM data at port, or international money transfers? <a href="#advertise" id="advertiseLink">Advertise your company here →</a></p>
+    </section>
+
+    <section class="tools-section" id="toolsSection">
+      <h2>More Smart Tools from Our Studio</h2>
+      <div class="tools-grid">
+        <a id="linkCbt" href="#" target="_blank" rel="noopener" class="tool-card">
+          <div class="tool-icon">⚓</div>
+          <h3>Maritime CBT & STCW AI</h3>
+          <p>Instant answers & offline study bank for CES, Seagull CBT, Marlins & STCW exams.</p>
+          <span class="tool-cta">Open Maritime CBT →</span>
+        </a>
+
+        <a id="linkCv" href="#" target="_blank" rel="noopener" class="tool-card">
+          <div class="tool-icon">📄</div>
+          <h3>Seafarer & Pro CV Maker</h3>
+          <p>Build an international, recruiter-ready maritime or corporate CV in seconds.</p>
+          <span class="tool-cta">Open CV Maker →</span>
+        </a>
+
+        <a id="linkRedFlag" href="#" target="_blank" rel="noopener" class="tool-card">
+          <div class="tool-icon">🚩</div>
+          <h3>Red Flag Message Detector</h3>
+          <p>Paste any message from a partner, boss, or seller to expose hidden manipulation & scams.</p>
+          <span class="tool-cta">Open Red Flag AI →</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        <strong>Legal Disclaimer:</strong> WorldEntry is an independent informational portal and document preparation assistant. We are not affiliated with any government, embassy, port authority, or airline, and we do not provide legal advice. Always verify and submit official forms directly through authorized government portals.
+      </p>
+    </div>
+  </footer>
+
+  <script src="tools.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
