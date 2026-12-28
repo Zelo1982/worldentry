@@ -254,35 +254,66 @@ function downloadCleanPdf() {
   win.document.close();
   win.print();
 }
-// Pametni padajuci izbornik za drzave, gradove i luke na mobitelu
+// Pametni padajuci izbornik sa zasebnim gradovima, aerodromima i lukama
 (function setupQuickPickers() {
   const popularPlaces = [
-    "Croatia (Zagreb / Split / Rijeka)",
-    "United States (New York / Houston / Miami / Los Angeles)",
-    "Singapore (Changi Airport / Port of Singapore)",
-    "Germany (Frankfurt / Munich / Hamburg)",
-    "United Arab Emirates (Dubai / Abu Dhabi / Fujairah)",
-    "United Kingdom (London / Southampton / Aberdeen)",
-    "Netherlands (Amsterdam / Rotterdam)",
-    "Spain (Madrid / Barcelona / Valencia / Las Palmas)",
-    "Italy (Rome / Milan / Genoa / Trieste)",
-    "France (Paris CDG / Marseille)",
-    "Norway (Oslo / Bergen / Stavanger)",
-    "Greece (Athens / Piraeus)",
-    "Turkey (Istanbul / Izmir)",
-    "Qatar (Doha)",
-    "Saudi Arabia (Jeddah / Dammam)",
-    "Philippines (Manila / Cebu)",
-    "India (Mumbai / New Delhi / Chennai)",
-    "China (Shanghai / Ningbo / Hong Kong)",
-    "Japan (Tokyo / Yokohama / Osaka)",
-    "South Korea (Seoul / Busan)",
-    "Australia (Sydney / Melbourne / Perth)",
-    "Canada (Toronto / Vancouver / Montreal)",
-    "Brazil (Sao Paulo / Santos)",
-    "Panama (Panama City / Balboa / Colon)",
-    "Egypt (Cairo / Suez / Port Said)",
-    "South Africa (Cape Town / Durban)"
+    "Croatia - Zagreb (ZAG)",
+    "Croatia - Split (SPU)",
+    "Croatia - Dubrovnik (DBV)",
+    "Croatia - Rijeka (RJK / Port)",
+    "Croatia - Zadar (ZAD)",
+    "Bosnia and Herzegovina - Sarajevo (SJJ)",
+    "Serbia - Belgrade (BEG)",
+    "Slovenia - Ljubljana (LJU)",
+    "Montenegro - Podgorica / Tivat",
+    "Germany - Frankfurt (FRA)",
+    "Germany - Munich (MUC)",
+    "Germany - Hamburg (HAM / Port)",
+    "Austria - Vienna (VIE)",
+    "United Kingdom - London (LHR / LGW)",
+    "United Kingdom - Southampton (Port)",
+    "United Kingdom - Aberdeen (ABZ)",
+    "Netherlands - Amsterdam (AMS)",
+    "Netherlands - Rotterdam (Port)",
+    "France - Paris (CDG)",
+    "France - Marseille (MRS / Port)",
+    "Spain - Madrid (MAD)",
+    "Spain - Barcelona (BCN / Port)",
+    "Spain - Las Palmas (LPA / Port)",
+    "Italy - Rome (FCO)",
+    "Italy - Milan (MXP)",
+    "Italy - Genoa (GOA / Port)",
+    "Italy - Trieste (TRS / Port)",
+    "Norway - Oslo (OSL)",
+    "Norway - Bergen (BGO / Port)",
+    "Greece - Athens / Piraeus (ATH / Port)",
+    "Turkey - Istanbul (IST)",
+    "United States - New York (JFK / EWR)",
+    "United States - Houston (IAH / Port)",
+    "United States - Miami (MIA / Port)",
+    "United States - Los Angeles (LAX / Port)",
+    "Canada - Toronto (YYZ)",
+    "Canada - Vancouver (YVR / Port)",
+    "United Arab Emirates - Dubai (DXB)",
+    "United Arab Emirates - Abu Dhabi (AUH)",
+    "United Arab Emirates - Fujairah (Port)",
+    "Qatar - Doha (DOH)",
+    "Saudi Arabia - Jeddah (JED / Port)",
+    "Singapore - Changi Airport / Port of Singapore (SIN)",
+    "Philippines - Manila (MNL / Port)",
+    "India - Mumbai (BOM / Port)",
+    "China - Shanghai (PVG / Port)",
+    "Japan - Tokyo (HND / NRT)",
+    "Japan - Yokohama (Port)",
+    "South Korea - Seoul (ICN)",
+    "South Korea - Busan (PUS / Port)",
+    "Australia - Sydney (SYD / Port)",
+    "Australia - Perth (PER / Fremantle)",
+    "Brazil - Sao Paulo / Santos (GRU / Port)",
+    "Panama - Panama City / Balboa (PTY / Port)",
+    "Egypt - Cairo / Suez Canal (CAI / Port)",
+    "South Africa - Cape Town (CPT / Port)",
+    "South Africa - Durban (DUR / Port)"
   ];
 
   ["originInput", "destInput"].forEach((inputId) => {
@@ -291,7 +322,7 @@ function downloadCleanPdf() {
 
     const select = document.createElement("select");
     select.style.marginTop = "6px";
-    select.innerHTML = '<option value="">▼ Quick select Country, City or Port...</option>' +
+    select.innerHTML = '<option value="">▼ Quick select City, Airport or Port...</option>' +
       popularPlaces.map((p) => '<option value="' + p + '">' + p + '</option>').join("");
 
     select.addEventListener("change", () => {
