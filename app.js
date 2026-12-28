@@ -1,49 +1,146 @@
 const WORKER_URL = "https://" + "super-king-118d.zelo-oggy" + ".workers.dev";
-const STRIPE_PAYMENT_LINK = ""; // Ovdje cemo zalijepiti tvoj Stripe Payment Link u iducem koraku
+const STRIPE_PAYMENT_LINK = ""; // Ovdje cemo zalijepiti tvoj Stripe Payment Link
 
 document.addEventListener("DOMContentLoaded", () => {
-  updateVisitorCounter();
+  renderBottomSections();
+  initChatForm();
+  updateRealVisitorCounter();
   checkStripeReturn();
+  loadCommunityChat();
+
+  document.querySelectorAll(".advertise-trigger").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      alert(
+        "Your Ad Could Be Here / Ovo može biti vaša reklama!\n\n" +
+        "Advertise on WorldEntry (Slots #1, #2, #3):\n" +
+        "• Reach global travelers, expats, students & seafarers daily\n" +
+        "• Monthly sponsorship packages starting at €149/month"
+      );
+    });
+  });
 
   const entryForm = document.getElementById("entryForm");
-  if (entryForm) {
-    entryForm.addEventListener("submit", handleProtocolSearch);
-  }
+  if (entryForm) entryForm.addEventListener("submit", handleProtocolSearch);
 
   const unlockBtn = document.getElementById("unlockFullBtn");
-  if (unlockBtn) {
-    unlockBtn.addEventListener("click", handleStripeUnlock);
-  }
+  if (unlockBtn) unlockBtn.addEventListener("click", handleStripeUnlock);
 
   const pdfBtn = document.getElementById("downloadPdfBtn");
-  if (pdfBtn) {
-    pdfBtn.addEventListener("click", downloadCleanPdf);
-  }
+  if (pdfBtn) pdfBtn.addEventListener("click", downloadCleanPdf);
 });
 
-// 1. Brojac posjeta (povezan s Workerom + lokalni prikaz)
-async function updateVisitorCounter() {
-  const counterEl = document.getElementById("visitorCounter");
-  try {
-    const res = await fetch(WORKER_URL + "/visit", { method: "POST" });
-    if (res.ok) {
-      const data = await res.json();
-      if (counterEl && data.total) {
-        counterEl.textContent = "Visitors: " + data.total.toLocaleString() + " | Today: " + (data.today || 1);
-        return;
-      }
-    }
-  } catch (e) {
-    // Fallback dok Worker ne bude spojen
+function renderBottomSections() {
+  const bottom = document.getElementById("bottomSections");
+  const footer = document.getElementById("footerContainer");
+  const cbtUrl = "https://" + "maritime-cbt-ai" + ".pages.dev";
+  const cvUrl = "https://" + "seafarer-cv" + ".pages.dev";
+  const rfUrl = "https://" + "redflag-detector" + ".pages.dev";
+
+  if (bottom) {
+    bottom.innerHTML =
+      '<section class="sponsor-box">' +
+      '<div class="sponsor-label">ADVERTISEMENT • SLOT #3</div>' +
+      '<p><strong>Your Ad Could Be Here / Ovo može biti vaša reklama</strong> — Promote your brand to international travelers and maritime crew. <a href="#advertise" class="advertise-trigger">Book this space →</a></p>' +
+      '</section>' +
+      '<section class="tools-section" id="toolsSection">' +
+      '<h2>More Smart Tools from Our Studio</h2>' +
+      '<div class="tools-grid">' +
+      '<a href="' + cbtUrl + '" target="_blank" rel="noopener" class="tool-card"><div class="tool-icon">⚓</div><h3>Maritime CBT &amp; STCW AI</h3><p>Instant answers &amp; offline study bank for CES, Seagull CBT, Marlins &amp; STCW exams.</p><span class="tool-cta">Open Maritime CBT →</span></a>' +
+      '<a href="' + cvUrl + '" target="_blank" rel="noopener" class="tool-card"><div class="tool-icon">📄</div><h3>Seafarer &amp; Pro CV Maker</h3><p>Build an international, recruiter-ready maritime or corporate CV in seconds.</p><span class="tool-cta">Open CV Maker →</span></a>' +
+      '<a href="' + rfUrl + '" target="_blank" rel="noopener" class="tool-card"><div class="tool-icon">🚩</div><h3>Red Flag Message Detector</h3><p>Paste any message from a partner, boss, or seller to expose hidden manipulation &amp; scams.</p><span class="tool-cta">Open Red Flag AI →</span></a>' +
+      '</div></section>';
   }
-  if (counterEl) {
-    let localVisits = parseInt(localStorage.getItem("we_visits") || "1240", 10) + 1;
-    localStorage.setItem("we_visits", localVisits);
-    counterEl.textContent = "Visitors: " + localVisits.toLocaleString() + " | Live";
+
+  if (footer) {
+    footer.innerHTML =
+      '<div class="container"><p><strong>Legal Disclaimer:</strong> WorldEntry is an independent informational portal and document preparation assistant. We are not affiliated with any government, embassy, port authority, or airline, and we do not provide legal advice. Always verify and submit official forms directly through authorized government portals.</p></div>';
   }
 }
 
-// 2. Glavna pretraga rute, pomoraca, viza i aerodroma
+function initChatForm() {
+  const container = document.getElementById("chatFormContainer");
+  if (!container) return;
+  container.innerHTML =
+    '<form id="chatForm" style="display:flex;gap:8px;flex-wrap:wrap;">' +
+    '<input type="text" id="chatNick" placeholder="Your Name / Rank" style="flex:1;min-width:130px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
+    '<input type="text" id="chatInput" placeholder="Write a message or port tip..." required style="flex:3;min-width:200px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
+    '<button type="submit" class="btn-primary" style="width:auto;padding:10px 18px;">Send</button>' +
+    '</form>';
+  const chatForm = document.getElementById("chatForm");
+  if (chatForm) chatForm.addEventListener("submit", handleSendChat);
+}
+async function updateRealVisitorCounter() {
+  const counterEl = document.getElementById("visitorCounter");
+  try {
+    const res = await fetch("https://" + "api.counterapi" + ".dev/v1/worldentry-guide/visits/up");
+    if (res.ok) {
+      const data = await res.json();
+      if (counterEl && typeof data.count === "number") {
+        counterEl.textContent = "Visitors: " + data.count.toLocaleString();
+        return;
+      }
+    }
+  } catch (e) {}
+  if (counterEl) {
+    let v = parseInt(localStorage.getItem("we_real_v") || "0", 10) + 1;
+    localStorage.setItem("we_real_v", v);
+    counterEl.textContent = "Visitors: " + v;
+  }
+}
+
+async function loadCommunityChat() {
+  const box = document.getElementById("chatMessagesBox");
+  if (!box) return;
+  try {
+    const res = await fetch(WORKER_URL + "/chat");
+    const data = await res.json();
+    const list = data.messages || [];
+    if (list.length === 0) {
+      box.innerHTML = "<div style='color:#64748b;'>No messages yet. Be the first traveler or seafarer to write!</div>";
+      return;
+    }
+    box.innerHTML = "";
+    list.forEach((m) => {
+      const row = document.createElement("div");
+      row.style.padding = "6px 0";
+      row.style.borderBottom = "1px solid #e2e8f0";
+      const d = new Date(m.time);
+      const timeStr = d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      row.innerHTML = "<strong>" + escapeHtml(m.nick) + "</strong> <span style='color:#94a3b8;font-size:0.78rem;'>(" + timeStr + ")</span>: " + escapeHtml(m.text);
+      box.appendChild(row);
+    });
+    box.scrollTop = box.scrollHeight;
+  } catch (e) {
+    box.innerHTML = "<div style='color:#64748b;'>Chat ready. Write a message below!</div>";
+  }
+}
+
+async function handleSendChat(e) {
+  e.preventDefault();
+  const nickInput = document.getElementById("chatNick");
+  const msgInput = document.getElementById("chatInput");
+  const nick = nickInput.value.trim() || "Guest";
+  const text = msgInput.value.trim();
+  if (!text) return;
+
+  msgInput.value = "";
+  try {
+    await fetch(WORKER_URL + "/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nick, text })
+    });
+    await loadCommunityChat();
+  } catch (err) {
+    alert("Could not send message right now.");
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
 async function handleProtocolSearch(e) {
   e.preventDefault();
 
@@ -55,70 +152,72 @@ async function handleProtocolSearch(e) {
   const btn = document.getElementById("searchBtn");
 
   btn.disabled = true;
-  btn.textContent = "Analyzing Official Rules, Customs & Security...";
+  btn.textContent = "Preparing Exact Papers, Route & Forms...";
 
   const resultsArea = document.getElementById("resultsArea");
   const securityBanner = document.getElementById("securityBanner");
   const securityText = document.getElementById("securityText");
   const freeOutput = document.getElementById("freeProtocolOutput");
   const fullOutput = document.getElementById("fullProtocolOutput");
+  const formsBox = document.getElementById("formsDownloadBox");
+  const emergencyBox = document.getElementById("emergencyCardBox");
 
   resultsArea.classList.remove("hidden");
   securityBanner.className = "security-banner";
-  securityText.textContent = "Verifying war zones, maritime piracy alerts & entry restrictions...";
-  freeOutput.textContent = "Generating step-by-step protocol in " + language.toUpperCase() + "...";
+  securityText.textContent = "Checking war zones, maritime piracy alerts & entry restrictions...";
+  freeOutput.textContent = "Loading exact checklist...";
 
   try {
     const response = await fetch(WORKER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        origin,
-        destination,
-        purpose,
-        flight,
-        language
-      })
+      body: JSON.stringify({ origin, destination, purpose, flight, language })
     });
-
-    if (!response.ok) {
-      throw new Error("Server status " + response.status);
-    }
 
     const data = await response.json();
 
-    // Sigurnosni status (Zeleno / Zuto / Crveno)
     securityBanner.className = "security-banner " + (data.riskLevel || "");
-    securityText.textContent = data.securityAlert || "Standard entry rules apply. Check official port/airport advisories.";
-
-    // Besplatni dio (Faza 1 + Aerodrom/Smoking zone)
-    freeOutput.textContent = data.freePreview || "No preview returned.";
-
-    // Puni izvjestaj (spremljen za otkljucavanje i PDF)
+    securityText.textContent = data.securityAlert || "Standard entry rules apply.";
+    freeOutput.textContent = data.freePreview || "";
     fullOutput.textContent = data.fullProtocol || "";
-    sessionStorage.setItem("we_last_full", data.fullProtocol || "");
-    sessionStorage.setItem("we_last_title", origin + " to " + destination + " (" + purpose + ")");
 
+    if (emergencyBox) {
+      emergencyBox.textContent = "🆘 EMERGENCY & EMBASSY CARD: " + (data.emergencyCard || "Local Police/Ambulance & nearest Embassy.");
+    }
+
+    if (formsBox) {
+      formsBox.innerHTML = "";
+      if (Array.isArray(data.downloadForms)) {
+        data.downloadForms.forEach((item) => {
+          const a = document.createElement("a");
+          a.href = item.url || "#";
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.className = "btn-download";
+          a.style.textDecoration = "none";
+          a.textContent = "⬇ " + (item.name || "Official Form");
+          formsBox.appendChild(a);
+        });
+      }
+    }
+
+    sessionStorage.setItem("we_last_full", data.fullProtocol || "");
+    sessionStorage.setItem("we_last_emergency", data.emergencyCard || "");
+    sessionStorage.setItem("we_last_title", origin + " to " + destination + " (" + purpose + ")");
   } catch (err) {
     securityBanner.className = "security-banner warn";
-    securityText.textContent = "Connection pending: Worker backend is ready to be updated in the next step.";
-    freeOutput.textContent =
-      "Route: " + origin + " -> " + destination + " (" + purpose + ")\n" +
-      (flight ? "Flight/Airport: " + flight + "\n\n" : "\n") +
-      "Frontend is live! Next step: paste the worker.js code into Cloudflare Worker to activate live AI protocols.";
+    securityText.textContent = "Please try again in a moment.";
   } finally {
     btn.disabled = false;
-    btn.textContent = "Get Complete Step-by-Step Protocol";
+    btn.textContent = "Show Exact Documents & Step-by-Step Plan";
   }
 }
 
-// 3. Otkljucavanje preko Stripea
 function handleStripeUnlock() {
   if (STRIPE_PAYMENT_LINK && STRIPE_PAYMENT_LINK.startsWith("http")) {
     window.location.href = STRIPE_PAYMENT_LINK;
     return;
   }
-  // Demo otkljucavanje dok ne zalijepis svoj Stripe link
   document.getElementById("paywallCard").classList.add("hidden");
   document.getElementById("unlockedCard").classList.remove("hidden");
 }
@@ -136,31 +235,22 @@ function checkStripeReturn() {
   }
 }
 
-// 4. Generiranje cistog PDF-a za printanje i offline spremanje
 function downloadCleanPdf() {
   const title = sessionStorage.getItem("we_last_title") || "WorldEntry Official Protocol";
   const freeText = document.getElementById("freeProtocolOutput").textContent;
   const fullText = document.getElementById("fullProtocolOutput").textContent;
+  const emerg = sessionStorage.getItem("we_last_emergency") || "";
 
-  const printWindow = window.open("", "_blank");
-  if (!printWindow) {
-    alert("Please allow pop-ups to download your PDF dossier.");
-    return;
-  }
-
-  printWindow.document.write(
-    "<html><head><title>" + title + " - WorldEntry PDF</title>" +
-    "<style>body{font-family:Arial,sans-serif;padding:30px;line-height:1.6;color:#111;}" +
-    "h1{color:#0f172a;border-bottom:2px solid #0066ff;padding-bottom:8px;}" +
-    "pre{white-space:pre-wrap;font-family:inherit;font-size:14px;}" +
-    ".disc{margin-top:30px;font-size:11px;color:#555;border-top:1px solid #ccc;padding-top:10px;}</style></head><body>" +
+  const win = window.open("", "_blank");
+  if (!win) return alert("Allow pop-ups to download PDF.");
+  win.document.write(
+    "<html><head><title>" + title + "</title><style>body{font-family:Arial,sans-serif;padding:28px;line-height:1.6;}h1{border-bottom:2px solid #0066ff;padding-bottom:8px;}pre{white-space:pre-wrap;font-family:inherit;}</style></head><body>" +
     "<h1>WorldEntry — " + title + "</h1>" +
-    "<h3>Phase 1: Preparation & Transit</h3><pre>" + freeText + "</pre>" +
-    "<h3>Phase 2–4: Institutions, Official Forms & Checklists</h3><pre>" + fullText + "</pre>" +
-    "<div class='disc'>Disclaimer: WorldEntry is an independent informational navigator. Always verify official forms directly with government authorities.</div>" +
+    "<p><strong>Emergency & Embassy Contacts:</strong> " + emerg + "</p>" +
+    "<h3>Phase 1: Required Papers, Flights & Customs</h3><pre>" + freeText + "</pre>" +
+    "<h3>Phase 2–4: Institutions, Forms & Declarations</h3><pre>" + fullText + "</pre>" +
     "</body></html>"
   );
-  printWindow.document.close();
-  printWindow.focus();
-  printWindow.print();
+  win.document.close();
+  win.print();
 }
