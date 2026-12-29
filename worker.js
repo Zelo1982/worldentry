@@ -88,3 +88,4 @@ async function askGemini(apiKey, prompt, isJson) {
   }
   return isJson ? '{"riskLevel":"warn","securityAlert":"Temporary load, try again.","freePreview":"","fullProtocol":"","emergencyCard":"","downloadForms":[]}' : "Temporary load, please ask again.";
 }
+ 
