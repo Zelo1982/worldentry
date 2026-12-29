@@ -148,7 +148,8 @@ async function handleProtocolSearch(e) {
   const destination = document.getElementById("destInput").value.trim();
   const purpose = document.getElementById("purposeSelect").value;
   const flight = document.getElementById("flightInput").value.trim();
-  const language = document.getElementById("languageSelect").value;
+    const language = document.documentElement.lang || "en";
+
   const btn = document.getElementById("searchBtn");
 
   btn.disabled = true;
