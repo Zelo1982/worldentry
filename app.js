@@ -8,17 +8,13 @@ document.addEventListener("DOMContentLoaded", () => {
   checkStripeReturn();
   loadCommunityChat();
 
-  document.querySelectorAll(".advertise-trigger").forEach((el) => {
+    document.querySelectorAll(".advertise-trigger").forEach((el) => {
     el.addEventListener("click", (e) => {
       e.preventDefault();
-      alert(
-        "Your Ad Could Be Here / Ovo može biti vaša reklama!\n\n" +
-        "Advertise on WorldEntry (Slots #1, #2, #3):\n" +
-        "• Reach global travelers, expats, students & seafarers daily\n" +
-        "• Monthly sponsorship packages starting at €149/month"
-      );
+      openSponsorModal();
     });
   });
+
 
   const entryForm = document.getElementById("entryForm");
   if (entryForm) entryForm.addEventListener("submit", handleProtocolSearch);
@@ -335,3 +331,62 @@ function downloadCleanPdf() {
     input.parentNode.appendChild(select);
   });
 })();
+function openSponsorModal() {
+  let modal = document.getElementById("sponsorModalBox");
+  if (modal) {
+    modal.style.display = "flex";
+    return;
+  }
+
+  modal = document.createElement("div");
+  modal.id = "sponsorModalBox";
+  modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.75);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;";
+
+  modal.innerHTML =
+    '<div style="background:#fff;max-width:460px;width:100%;border-radius:12px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,0.25);">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+    '<h3 style="margin:0;color:#0f172a;">Advertise on WorldEntry</h3>' +
+    '<button id="closeAdModal" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>' +
+    '</div>' +
+    '<p style="font-size:0.88rem;color:#475569;margin-bottom:12px;">Reach global travelers, expats, students &amp; seafarers every day:</p>' +
+    '<ul style="font-size:0.85rem;color:#1e293b;margin:0 0 14px 18px;line-height:1.5;">' +
+    '<li><strong>Slot #1 (Top Banner):</strong> €149 / month</li>' +
+    '<li><strong>Slot #2 (Active Search Results):</strong> €199 / month</li>' +
+    '<li><strong>Slot #3 (Tools &amp; Community Banner):</strong> €99 / month</li>' +
+    '</ul>' +
+    '<form id="sponsorInquiryForm" style="display:flex;flex-direction:column;gap:8px;">' +
+    '<input type="text" id="adCompany" placeholder="Company Name &amp; Website" required style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
+    '<input type="text" id="adContact" placeholder="Your Email or WhatsApp" required style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
+    '<select id="adSlotChoice" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
+    '<option value="Slot #1 (€149/mo)">Slot #1 — Top Banner (€149/mo)</option>' +
+    '<option value="Slot #2 (€199/mo)">Slot #2 — Search Results (€199/mo)</option>' +
+    '<option value="Slot #3 (€99/mo)">Slot #3 — Bottom Banner (€99/mo)</option>' +
+    '</select>' +
+    '<button type="submit" class="btn-primary" style="margin-top:4px;">Send Booking Request</button>' +
+    '</form>' +
+    '</div>';
+
+  document.body.appendChild(modal);
+
+  document.getElementById("closeAdModal").addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  document.getElementById("sponsorInquiryForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const company = document.getElementById("adCompany").value.trim();
+    const contact = document.getElementById("adContact").value.trim();
+    const slot = document.getElementById("adSlotChoice").value;
+
+    try {
+      await fetch("https://" + "ntfy" + ".sh/worldentry_admin_982", {
+        method: "POST",
+        headers: { "Title": "NEW AD LEAD: " + company, "Tags": "moneybag,mega" },
+        body: "Slot: " + slot + " | Contact: " + contact
+      });
+    } catch (err) {}
+
+    alert("Thank you! Your advertising request has been received. Our team will contact you shortly.");
+    modal.style.display = "none";
+  });
+}
