@@ -86,48 +86,34 @@ async function loadDailyRates() {
 }
 
 function setupUiLanguageSwitch() {
-  const langSelect = document.getElementById("languageSelect");
-  if (!langSelect) return;
+  const oldSelect = document.getElementById("languageSelect");
+  if (!oldSelect) return;
 
-  const uiTranslations = {
-    hr: {
-      title: "Točni dokumenti, vize i korak-po-korak vodič za ulazak",
-      sub: "Upišite ili odaberite bilo koju državu, grad ili luku. Dobijte točan popis potrebnih papira, plan letova, ustanove, hitne brojeve i obrasce.",
-      btn: "Prikaži točne dokumente i plan puta",
-      unlock: "Otključaj cijeli vodič, obrasce i PDF preuzimanje"
-    },
-    de: {
-      title: "Genaue Dokumente, Visa & Schritt-für-Schritt-Einreiseleitfaden",
-      sub: "Wählen oder tippen Sie ein beliebiges Land, eine Stadt oder einen Hafen ein. Erhalten Sie genaue Unterlagen, Flugverbindungen, Behörden und Formulare.",
-      btn: "Genaue Dokumente & Reiseplan anzeigen",
-      unlock: "Vollständigen Leitfaden, Formulare & PDF freischalten"
-    },
-    es: {
-      title: "Documentos exactos, visas y guía de entrada paso a paso",
-      sub: "Escriba o seleccione cualquier país, ciudad o puerto. Obtenga los papeles exactos, conexiones de vuelo, oficinas y formularios descargables.",
-      btn: "Mostrar documentos exactos y plan de viaje",
-      unlock: "Desbloquear guía completa, formularios y PDF"
-    }
+  const gtHolder = document.createElement("div");
+  gtHolder.id = "google_translate_element";
+  oldSelect.parentNode.replaceChild(gtHolder, oldSelect);
+
+  window.googleTranslateElementInit = function () {
+    new window.google.translate.TranslateElement(
+      {
+        pageLanguage: "en",
+        layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      },
+      "google_translate_element"
+    );
   };
 
-  langSelect.addEventListener("change", () => {
-    const code = langSelect.value;
-    const t = uiTranslations[code];
-    const h1 = document.querySelector(".hero h1");
-    const p = document.querySelector(".hero p");
-    const searchBtn = document.getElementById("searchBtn");
-    const unlockBtn = document.getElementById("unlockFullBtn");
+  const gtScript = document.createElement("script");
+  gtScript.src = "https://" + "translate.google" + ".com/translate_a/element.js?cb=googleTranslateElementInit";
+  document.body.appendChild(gtScript);
 
-    if (t) {
-      if (h1) h1.textContent = t.title;
-      if (p) p.textContent = t.sub;
-      if (searchBtn) searchBtn.textContent = t.btn;
-      if (unlockBtn) unlockBtn.textContent = t.unlock;
-    } else {
-      if (h1) h1.textContent = "Exact Documents, Visas & Step-by-Step Entry Guide";
-      if (p) p.textContent = "Select any country, city, or port. Get exact required papers, flight connections (with or without a ticket), government offices, emergency contacts, and downloadable forms.";
-      if (searchBtn) searchBtn.textContent = "Show Exact Documents & Step-by-Step Plan";
-      if (unlockBtn) unlockBtn.textContent = "Unlock Full Guide, Forms & PDF Download";
-    }
-  });
+  const style = document.createElement("style");
+  style.textContent =
+    ".goog-te-banner-frame.skiptranslate { display: none !important; } " +
+    "body { top: 0px !important; } " +
+    ".goog-te-gadget-simple { background: #1e293b !important; border: 1px solid rgba(255,255,255,0.25) !important; padding: 5px 10px !important; border-radius: 8px !important; } " +
+    ".goog-te-gadget-simple span { color: #ffffff !important; font-size: 0.85rem !important; }";
+  document.head.appendChild(style);
 }
+
