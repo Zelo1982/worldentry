@@ -1,20 +1,22 @@
 const WORKER_URL = "https://" + "super-king-118d.zelo-oggy" + ".workers.dev";
-const STRIPE_PAYMENT_LINK = ""; // Ovdje cemo zalijepiti tvoj Stripe Payment Link
+const STRIPE_PAYMENT_LINK = ""; // Ovdje lijepimo Stripe link za otkljucavanje PDF vodiča
+const STRIPE_AD_LINK = "";      // Ovdje lijepimo Stripe link za 30-dnevnu reklamu
 
 document.addEventListener("DOMContentLoaded", () => {
   renderBottomSections();
+  initAiAssistant();
   initChatForm();
   updateRealVisitorCounter();
   checkStripeReturn();
   loadCommunityChat();
+  loadActiveAds();
 
-    document.querySelectorAll(".advertise-trigger").forEach((el) => {
+  document.querySelectorAll(".advertise-trigger").forEach((el) => {
     el.addEventListener("click", (e) => {
       e.preventDefault();
       openSponsorModal();
     });
   });
-
 
   const entryForm = document.getElementById("entryForm");
   if (entryForm) entryForm.addEventListener("submit", handleProtocolSearch);
@@ -52,6 +54,54 @@ function renderBottomSections() {
     footer.innerHTML =
       '<div class="container"><p><strong>Legal Disclaimer:</strong> WorldEntry is an independent informational portal and document preparation assistant. We are not affiliated with any government, embassy, port authority, or airline, and we do not provide legal advice. Always verify and submit official forms directly through authorized government portals.</p></div>';
   }
+}
+
+function initAiAssistant() {
+  const chatSection = document.getElementById("communityChat");
+  if (!chatSection || document.getElementById("aiQaBox")) return;
+  const aiCard = document.createElement("section");
+  aiCard.className = "card";
+  aiCard.id = "aiQaBox";
+  aiCard.innerHTML =
+    '<div class="section-head"><h2>🤖 Ask WorldEntry AI Assistant</h2><span class="muted-note">Instant answers on customs, ports, transit &amp; visas</span></div>' +
+    '<div id="aiQaMessages" style="max-height:220px;overflow-y:auto;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;margin-bottom:10px;font-size:0.9rem;color:#1e293b;">Ask any quick question (e.g. "How many cigarettes can I bring to Singapore?" or "Taxi from Changi airport to port?")</div>' +
+    '<form id="aiQaForm" style="display:flex;gap:8px;flex-wrap:wrap;">' +
+    '<input type="text" id="aiQaInput" placeholder="Ask AI anything about travel, ports, visas or customs..." required style="flex:3;min-width:200px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
+    '<button type="submit" id="aiQaBtn" class="btn-primary" style="width:auto;padding:10px 18px;">Ask AI</button>' +
+    '</form>';
+  chatSection.parentNode.insertBefore(aiCard, chatSection);
+
+  document.getElementById("aiQaForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("aiQaInput");
+    const btn = document.getElementById("aiQaBtn");
+    const box = document.getElementById("aiQaMessages");
+    const q = inp.value.trim();
+    if (!q) return;
+
+    inp.value = "";
+    btn.disabled = true;
+    btn.textContent = "Thinking...";
+    box.innerHTML += '<div style="margin-top:8px;"><strong>You:</strong> ' + escapeHtml(q) + '</div>';
+    box.scrollTop = box.scrollHeight;
+
+    try {
+      const lang = document.documentElement.lang || "en";
+      const res = await fetch(WORKER_URL + "/ask-ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q, language: lang })
+      });
+      const data = await res.json();
+      box.innerHTML += '<div style="margin-top:4px;padding:8px;background:#fff;border-radius:6px;white-space:pre-wrap;"><strong>🤖 WorldEntry AI:</strong> ' + escapeHtml(data.answer) + '</div>';
+    } catch (err) {
+      box.innerHTML += '<div style="color:#dc2626;">Temporary error, please try again.</div>';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Ask AI";
+      box.scrollTop = box.scrollHeight;
+    }
+  });
 }
 
 function initChatForm() {
@@ -136,16 +186,13 @@ async function handleSendChat(e) {
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 }
-
 async function handleProtocolSearch(e) {
   e.preventDefault();
-
   const origin = document.getElementById("originInput").value.trim();
   const destination = document.getElementById("destInput").value.trim();
   const purpose = document.getElementById("purposeSelect").value;
   const flight = document.getElementById("flightInput").value.trim();
-    const language = document.documentElement.lang || "en";
-
+  const language = document.documentElement.lang || "en";
   const btn = document.getElementById("searchBtn");
 
   btn.disabled = true;
@@ -170,7 +217,6 @@ async function handleProtocolSearch(e) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ origin, destination, purpose, flight, language })
     });
-
     const data = await response.json();
 
     securityBanner.className = "security-banner " + (data.riskLevel || "");
@@ -219,7 +265,7 @@ function handleStripeUnlock() {
   document.getElementById("unlockedCard").classList.remove("hidden");
 }
 
-function checkStripeReturn() {
+async function checkStripeReturn() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("unlocked") === "true") {
     const savedFull = sessionStorage.getItem("we_last_full");
@@ -230,6 +276,18 @@ function checkStripeReturn() {
       document.getElementById("fullProtocolOutput").textContent = savedFull;
     }
   }
+  if (params.get("ad_paid") === "true") {
+    const pending = localStorage.getItem("we_pending_ad");
+    if (pending) {
+      await fetch(WORKER_URL + "/ads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: pending
+      });
+      localStorage.removeItem("we_pending_ad");
+      loadActiveAds();
+    }
+  }
 }
 
 function downloadCleanPdf() {
@@ -237,7 +295,6 @@ function downloadCleanPdf() {
   const freeText = document.getElementById("freeProtocolOutput").textContent;
   const fullText = document.getElementById("fullProtocolOutput").textContent;
   const emerg = sessionStorage.getItem("we_last_emergency") || "";
-
   const win = window.open("", "_blank");
   if (!win) return alert("Allow pop-ups to download PDF.");
   win.document.write(
@@ -251,142 +308,154 @@ function downloadCleanPdf() {
   win.document.close();
   win.print();
 }
-// Pametni padajuci izbornik sa zasebnim gradovima, aerodromima i lukama
-(function setupQuickPickers() {
-  const popularPlaces = [
-    "Croatia - Zagreb (ZAG)",
-    "Croatia - Split (SPU)",
-    "Croatia - Dubrovnik (DBV)",
-    "Croatia - Rijeka (RJK / Port)",
-    "Croatia - Zadar (ZAD)",
-    "Bosnia and Herzegovina - Sarajevo (SJJ)",
-    "Serbia - Belgrade (BEG)",
-    "Slovenia - Ljubljana (LJU)",
-    "Montenegro - Podgorica / Tivat",
-    "Germany - Frankfurt (FRA)",
-    "Germany - Munich (MUC)",
-    "Germany - Hamburg (HAM / Port)",
-    "Austria - Vienna (VIE)",
-    "United Kingdom - London (LHR / LGW)",
-    "United Kingdom - Southampton (Port)",
-    "United Kingdom - Aberdeen (ABZ)",
-    "Netherlands - Amsterdam (AMS)",
-    "Netherlands - Rotterdam (Port)",
-    "France - Paris (CDG)",
-    "France - Marseille (MRS / Port)",
-    "Spain - Madrid (MAD)",
-    "Spain - Barcelona (BCN / Port)",
-    "Spain - Las Palmas (LPA / Port)",
-    "Italy - Rome (FCO)",
-    "Italy - Milan (MXP)",
-    "Italy - Genoa (GOA / Port)",
-    "Italy - Trieste (TRS / Port)",
-    "Norway - Oslo (OSL)",
-    "Norway - Bergen (BGO / Port)",
-    "Greece - Athens / Piraeus (ATH / Port)",
-    "Turkey - Istanbul (IST)",
-    "United States - New York (JFK / EWR)",
-    "United States - Houston (IAH / Port)",
-    "United States - Miami (MIA / Port)",
-    "United States - Los Angeles (LAX / Port)",
-    "Canada - Toronto (YYZ)",
-    "Canada - Vancouver (YVR / Port)",
-    "United Arab Emirates - Dubai (DXB)",
-    "United Arab Emirates - Abu Dhabi (AUH)",
-    "United Arab Emirates - Fujairah (Port)",
-    "Qatar - Doha (DOH)",
-    "Saudi Arabia - Jeddah (JED / Port)",
-    "Singapore - Changi Airport / Port of Singapore (SIN)",
-    "Philippines - Manila (MNL / Port)",
-    "India - Mumbai (BOM / Port)",
-    "China - Shanghai (PVG / Port)",
-    "Japan - Tokyo (HND / NRT)",
-    "Japan - Yokohama (Port)",
-    "South Korea - Seoul (ICN)",
-    "South Korea - Busan (PUS / Port)",
-    "Australia - Sydney (SYD / Port)",
-    "Australia - Perth (PER / Fremantle)",
-    "Brazil - Sao Paulo / Santos (GRU / Port)",
-    "Panama - Panama City / Balboa (PTY / Port)",
-    "Egypt - Cairo / Suez Canal (CAI / Port)",
-    "South Africa - Cape Town (CPT / Port)",
-    "South Africa - Durban (DUR / Port)"
-  ];
 
-  ["originInput", "destInput"].forEach((inputId) => {
-    const input = document.getElementById(inputId);
-    if (!input) return;
-
-    const select = document.createElement("select");
-    select.style.marginTop = "6px";
-    select.innerHTML = '<option value="">▼ Quick select City, Airport or Port...</option>' +
-      popularPlaces.map((p) => '<option value="' + p + '">' + p + '</option>').join("");
-
-    select.addEventListener("change", () => {
-      if (select.value) {
-        input.value = select.value;
+async function loadActiveAds() {
+  try {
+    const res = await fetch(WORKER_URL + "/ads");
+    if (!res.ok) return;
+    const ads = await res.json();
+    const boxes = document.querySelectorAll(".sponsor-box");
+    ["slot1", "slot2", "slot3"].forEach((key, idx) => {
+      if (ads[key] && ads[key].text && boxes[idx]) {
+        boxes[idx].innerHTML =
+          '<div class="sponsor-label">SPONSORED PARTNER</div>' +
+          '<p><strong>' + escapeHtml(ads[key].text) + '</strong> ' +
+          '<a href="' + escapeHtml(ads[key].url) + '" target="_blank" rel="noopener">Visit Partner →</a></p>';
       }
     });
-
-    input.parentNode.appendChild(select);
-  });
-})();
+  } catch (e) {}
+}
 function openSponsorModal() {
   let modal = document.getElementById("sponsorModalBox");
-  if (modal) {
-    modal.style.display = "flex";
-    return;
-  }
+  if (modal) { modal.style.display = "flex"; return; }
 
   modal = document.createElement("div");
   modal.id = "sponsorModalBox";
   modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.75);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;";
 
-  modal.innerHTML =
-    '<div style="background:#fff;max-width:460px;width:100%;border-radius:12px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,0.25);">' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-    '<h3 style="margin:0;color:#0f172a;">Advertise on WorldEntry</h3>' +
-    '<button id="closeAdModal" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>' +
-    '</div>' +
-    '<p style="font-size:0.88rem;color:#475569;margin-bottom:12px;">Reach global travelers, expats, students &amp; seafarers every day:</p>' +
-    '<ul style="font-size:0.85rem;color:#1e293b;margin:0 0 14px 18px;line-height:1.5;">' +
-    '<li><strong>Slot #1 (Top Banner):</strong> €149 / month</li>' +
-    '<li><strong>Slot #2 (Active Search Results):</strong> €199 / month</li>' +
-    '<li><strong>Slot #3 (Tools &amp; Community Banner):</strong> €99 / month</li>' +
-    '</ul>' +
-    '<form id="sponsorInquiryForm" style="display:flex;flex-direction:column;gap:8px;">' +
-    '<input type="text" id="adCompany" placeholder="Company Name &amp; Website" required style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
-    '<input type="text" id="adContact" placeholder="Your Email or WhatsApp" required style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
-    '<select id="adSlotChoice" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
-    '<option value="Slot #1 (€149/mo)">Slot #1 — Top Banner (€149/mo)</option>' +
-    '<option value="Slot #2 (€199/mo)">Slot #2 — Search Results (€199/mo)</option>' +
-    '<option value="Slot #3 (€99/mo)">Slot #3 — Bottom Banner (€99/mo)</option>' +
-    '</select>' +
-    '<button type="submit" class="btn-primary" style="margin-top:4px;">Send Booking Request</button>' +
-    '</form>' +
-    '</div>';
+  const box = document.createElement("div");
+  box.style.cssText = "background:#fff;max-width:460px;width:100%;border-radius:12px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,0.25);";
 
-  document.body.appendChild(modal);
+  const head = document.createElement("div");
+  head.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;";
+  head.innerHTML = '<h3 style="margin:0;color:#0f172a;">Instant Ad Placement (30 Days)</h3>';
+  const closeBtn = document.createElement("button");
+  closeBtn.textContent = "✕";
+  closeBtn.style.cssText = "border:none;background:none;font-size:1.3rem;cursor:pointer;";
+  closeBtn.onclick = () => { modal.style.display = "none"; };
+  head.appendChild(closeBtn);
 
-  document.getElementById("closeAdModal").addEventListener("click", () => {
-    modal.style.display = "none";
+  const info = document.createElement("p");
+  info.style.cssText = "font-size:0.84rem;color:#475569;margin-bottom:10px;";
+  info.textContent = "Enter company details below. Don't have an ad text? Click Auto-Write Ad:";
+
+  const form = document.createElement("form");
+  form.style.cssText = "display:flex;flex-direction:column;gap:8px;";
+  const fieldStyle = "padding:10px;border:1px solid #cbd5e1;border-radius:8px;";
+
+  const brandInp = document.createElement("input");
+  brandInp.placeholder = "Company / Brand Name";
+  brandInp.required = true;
+  brandInp.style.cssText = fieldStyle;
+
+  const urlInp = document.createElement("input");
+  urlInp.type = "url";
+  urlInp.placeholder = "Website Link (https://...)";
+  urlInp.required = true;
+  urlInp.style.cssText = fieldStyle;
+
+  const aiBtn = document.createElement("button");
+  aiBtn.type = "button";
+  aiBtn.textContent = "✨ Auto-Write Ad Text For Me";
+  aiBtn.style.cssText = "padding:9px;border:1px solid #0066ff;background:#eff6ff;color:#0066ff;font-weight:600;border-radius:8px;cursor:pointer;";
+
+  const textInp = document.createElement("input");
+  textInp.maxLength = 150;
+  textInp.placeholder = "Ad Text (type yours or click Auto-Write above)";
+  textInp.required = true;
+  textInp.style.cssText = fieldStyle;
+
+  const slotSel = document.createElement("select");
+  slotSel.style.cssText = fieldStyle;
+  [["slot1", "Slot #1 — Top Banner (€149 / 30 days)"], ["slot2", "Slot #2 — Search Results (€199 / 30 days)"], ["slot3", "Slot #3 — Bottom Banner (€99 / 30 days)"]].forEach((o) => {
+    const opt = document.createElement("option");
+    opt.value = o[0];
+    opt.textContent = o[1];
+    slotSel.appendChild(opt);
   });
 
-  document.getElementById("sponsorInquiryForm").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const company = document.getElementById("adCompany").value.trim();
-    const contact = document.getElementById("adContact").value.trim();
-    const slot = document.getElementById("adSlotChoice").value;
+  const payBtn = document.createElement("button");
+  payBtn.type = "submit";
+  payBtn.className = "btn-unlock";
+  payBtn.textContent = "Pay & Publish Ad Instantly";
 
+  aiBtn.onclick = async () => {
+    if (!brandInp.value.trim()) return alert("Enter Company Name first.");
+    aiBtn.textContent = "Writing ad...";
     try {
-      await fetch("https://" + "ntfy" + ".sh/worldentry_admin_982", {
+      const res = await fetch(WORKER_URL + "/generate-ad", {
         method: "POST",
-        headers: { "Title": "NEW AD LEAD: " + company, "Tags": "moneybag,mega" },
-        body: "Slot: " + slot + " | Contact: " + contact
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ company: brandInp.value.trim(), url: urlInp.value.trim() })
       });
-    } catch (err) {}
+      const data = await res.json();
+      textInp.value = data.text || (brandInp.value.trim() + " — Trusted global service.");
+    } catch (e) {}
+    aiBtn.textContent = "✨ Auto-Write Ad Text For Me";
+  };
 
-    alert("Thank you! Your advertising request has been received. Our team will contact you shortly.");
-    modal.style.display = "none";
-  });
+  form.onsubmit = async (ev) => {
+    ev.preventDefault();
+    const pendingAd = { text: textInp.value.trim(), url: urlInp.value.trim(), slot: slotSel.value };
+    localStorage.setItem("we_pending_ad", JSON.stringify(pendingAd));
+    if (STRIPE_AD_LINK && STRIPE_AD_LINK.startsWith("http")) {
+      window.location.href = STRIPE_AD_LINK;
+    } else {
+      await fetch(WORKER_URL + "/ads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pendingAd) });
+      alert("Ad published automatically for 30 days!");
+      modal.style.display = "none";
+      loadActiveAds();
+    }
+  };
+
+  [brandInp, urlInp, aiBtn, textInp, slotSel, payBtn].forEach((el) => form.appendChild(el));
+  box.appendChild(head);
+  box.appendChild(info);
+  box.appendChild(form);
+  modal.appendChild(box);
+  document.body.appendChild(modal);
 }
+
+(function setupQuickPickers() {
+  const places = [
+    "Croatia - Zagreb (ZAG)", "Croatia - Split (SPU)", "Croatia - Dubrovnik (DBV)", "Croatia - Rijeka (RJK / Port)",
+    "Germany - Frankfurt (FRA)", "Germany - Munich (MUC)", "Germany - Hamburg (HAM / Port)", "Austria - Vienna (VIE)",
+    "United Kingdom - London (LHR / LGW)", "United Kingdom - Southampton (Port)", "Netherlands - Amsterdam (AMS)", "Netherlands - Rotterdam (Port)",
+    "France - Paris (CDG)", "France - Marseille (MRS / Port)", "Spain - Madrid (MAD)", "Spain - Barcelona (BCN / Port)",
+    "Italy - Rome (FCO)", "Italy - Milan (MXP)", "Italy - Genoa (GOA / Port)", "Norway - Oslo (OSL)", "Norway - Bergen (BGO / Port)",
+    "Greece - Athens / Piraeus (ATH / Port)", "Turkey - Istanbul (IST)", "United States - New York (JFK / EWR)", "United States - Houston (IAH / Port)",
+    "United States - Miami (MIA / Port)", "United States - Los Angeles (LAX / Port)", "Canada - Toronto (YYZ)", "Canada - Vancouver (YVR / Port)",
+    "United Arab Emirates - Dubai (DXB)", "United Arab Emirates - Abu Dhabi (AUH)", "Qatar - Doha (DOH)", "Saudi Arabia - Jeddah (JED / Port)",
+    "Singapore - Changi Airport / Port of Singapore (SIN)", "Philippines - Manila (MNL / Port)", "India - Mumbai (BOM / Port)",
+    "China - Shanghai (PVG / Port)", "Japan - Tokyo (HND / NRT)", "South Korea - Seoul (ICN)", "Australia - Sydney (SYD / Port)",
+    "Brazil - Sao Paulo / Santos (GRU / Port)", "Panama - Panama City / Balboa (PTY / Port)", "Egypt - Cairo / Suez Canal (CAI / Port)"
+  ];
+  ["originInput", "destInput"].forEach((id) => {
+    const inp = document.getElementById(id);
+    if (!inp) return;
+    const sel = document.createElement("select");
+    sel.style.marginTop = "6px";
+    const def = document.createElement("option");
+    def.value = "";
+    def.textContent = "▼ Or pick a major hub (you can type ANY city/airport above)...";
+    sel.appendChild(def);
+    places.forEach((p) => {
+      const o = document.createElement("option");
+      o.value = p;
+      o.textContent = p;
+      sel.appendChild(o);
+    });
+    sel.onchange = () => { if (sel.value) inp.value = sel.value; };
+    inp.parentNode.appendChild(sel);
+  });
+})();
