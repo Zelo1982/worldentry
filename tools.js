@@ -97,8 +97,7 @@ function setupUiLanguageSwitch() {
     new window.google.translate.TranslateElement(
       {
         pageLanguage: "en",
-                layout: window.google.translate.TranslateElement.InlineLayout.HORIZONTAL,
-
+        layout: window.google.translate.TranslateElement.InlineLayout.HORIZONTAL,
         autoDisplay: false
       },
       "google_translate_element"
@@ -111,10 +110,11 @@ function setupUiLanguageSwitch() {
 
   const style = document.createElement("style");
   style.textContent =
-    ".goog-te-banner-frame.skiptranslate { display: none !important; } " +
-    "body { top: 0px !important; } " +
+    ".goog-te-banner-frame.skiptranslate, .goog-tooltip, #goog-gt-tt, .goog-te-balloon-frame, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf, .VIpgJd-yAWNEb-L7lbkb { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; } " +
+    "body { top: 0px !important; position: static !important; } " +
+    ".goog-text-highlight { background: none !important; box-shadow: none !important; } " +
+    ".goog-te-combo, .goog-te-combo option, .goog-te-gadget-simple span { text-transform: capitalize !important; } " +
     ".goog-te-gadget-simple { background: #1e293b !important; border: 1px solid rgba(255,255,255,0.25) !important; padding: 5px 10px !important; border-radius: 8px !important; } " +
     ".goog-te-gadget-simple span { color: #ffffff !important; font-size: 0.85rem !important; }";
   document.head.appendChild(style);
 }
-
