@@ -1,6 +1,7 @@
 const WORKER_URL = "https://" + "super-king-118d.zelo-oggy" + ".workers.dev";
-const STRIPE_PAYMENT_LINK = ""; // Ovdje lijepimo Stripe link za otkljucavanje PDF vodica
-const STRIPE_AD_LINK = "";      // Ovdje lijepimo Stripe link za 30-dnevnu reklamu
+const STRIPE_PAYMENT_LINK = "https://stripe.com";
+const STRIPE_AD_LINK = "https://stripe.com";
+
 
 document.addEventListener("DOMContentLoaded", () => {
   renderBottomSections();
