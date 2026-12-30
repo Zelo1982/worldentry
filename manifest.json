@@ -1,0 +1,15 @@
+{
+  "name": "WorldEntry — Global Travel & Relocation Guide",
+  "short_name": "WorldEntry",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0066ff",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
