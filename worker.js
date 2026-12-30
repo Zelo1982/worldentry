@@ -30,11 +30,15 @@ export default {
     }
 
     if (url.pathname === "/ask-ai" && request.method === "POST") {
-      const b = await request.json();
-      const q = String(b.question || "").trim().slice(0, 400);
-      const lang = String(b.language || "en");
-      const ans = await askGemini(env.GEMINI_API_KEY, `You are WorldEntry AI Assistant. Write in natural, grammatically correct language "${lang}". Answer directly and concisely: ${q}`, false);
-      return new Response(JSON.stringify({ answer: ans }), { headers: { ...cors, "Content-Type": "application/json" } });
+      try {
+        const b = await request.json();
+        const q = String(b.question || "").trim().slice(0, 400);
+        const lang = String(b.language || "en");
+        const ans = await askGemini(env.GEMINI_API_KEY, `You are WorldEntry AI Assistant. Write in natural, grammatically correct language "${lang}". Answer directly and concisely: ${q}`, false);
+        return new Response(JSON.stringify({ answer: ans || "Please try asking again in a few seconds." }), { headers: { ...cors, "Content-Type": "application/json" } });
+      } catch (e) {
+        return new Response(JSON.stringify({ answer: "Notice: " + e.message }), { headers: { ...cors, "Content-Type": "application/json" } });
+      }
     }
 
     if (url.pathname === "/ads" && request.method === "GET") {
@@ -64,7 +68,7 @@ export default {
 
     try {
       const b = await request.json();
-      const flightInfo = b.flight ? `User HAS flight: "${b.flight}". Give duration, terminal transfer, transit visa & smoking zones.` : `User has NO ticket yet. State exact number of airplane flights and layovers needed, transit visa & smoking zones at hubs.`;
+      const flightInfo = b.flight ? `User HAS flight: "${b.flight}". Give duration, transfer, transit visa & smoking zones.` : `User has NO ticket yet. State exact number of airplane flights and layovers needed, transit visa & smoking zones at hubs.`;
       const prompt = `You are WorldEntry. Write in natural, fluent, grammatically accurate language "${b.language || "en"}". From: "${b.origin}" -> To: "${b.destination}" | Purpose: "${b.purpose}". ${flightInfo} Return ONLY valid JSON with keys: "riskLevel" (""|"warn"|"danger"), "securityAlert" (war/piracy alert), "freePreview" (EXACT PAPERS NEEDED, AIRPLANE CONNECTIONS & SMOKING ZONES, CUSTOMS & BANS), "fullProtocol" (INSTITUTIONS IN ORDER before & after arrival, READY-TO-SIGN LETTER TEMPLATE), "emergencyCard" (Police, Ambulance, Port/Coast Guard numbers + Embassy), "downloadForms" (array of [{"name":"...","url":"https://..."}]).`;
       const raw = await askGemini(env.GEMINI_API_KEY, prompt, true);
       return new Response(raw.replace(/```json/gi, "").replace(/```/g, "").trim(), { headers: { ...cors, "Content-Type": "application/json" } });
@@ -86,5 +90,5 @@ async function askGemini(apiKey, prompt, isJson) {
     const d = await r.json();
     if (r.ok && !d.error) return d?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   }
-  return isJson ? '{"riskLevel":"warn","securityAlert":"Temporary load, try again.","freePreview":"","fullProtocol":"","emergencyCard":"","downloadForms":[]}' : "Temporary load, please ask again.";
+  return isJson ? '{"riskLevel":"warn","securityAlert":"Temporary load, try again.","freePreview":"","fullProtocol":"","emergencyCard":"","downloadForms":[]}' : "Temporary server load, please ask again in a few seconds.";
 }
