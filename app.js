@@ -109,8 +109,8 @@ function initChatForm() {
   if (!container) return;
   container.innerHTML =
     '<form id="chatForm" style="display:flex;gap:8px;flex-wrap:wrap;">' +
-    '<input type="text" id="chatNick" placeholder="Your Name / Rank" style="flex:1;min-width:130px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
-    '<input type="text" id="chatInput" placeholder="Write a message or port tip..." required style="flex:3;min-width:200px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
+    '<input type="text" id="chatNick" placeholder="Your Name" style="flex:1;min-width:130px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
+    '<input type="text" id="chatInput" placeholder="Write a message or travel tip..." required style="flex:3;min-width:200px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
     '<button type="submit" class="btn-primary" style="width:auto;padding:10px 18px;">Send</button>' +
     '</form>';
   const chatForm = document.getElementById("chatForm");
