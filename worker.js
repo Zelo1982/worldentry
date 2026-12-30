@@ -67,12 +67,15 @@ export default {
     if (request.method !== "POST") return new Response(JSON.stringify({ status: "WorldEntry API Active" }), { headers: { ...cors, "Content-Type": "application/json" } });
 
     try {
-            const b = await request.json();
-      const flightInfo = b.flight ? `User HAS transport/flight: "${b.flight}". Give duration, transfer, transit visa & smoking zones.` : `User has NO ticket yet. Explain transport options (flights/layovers/ferries/car) & transit rules.`;
-      const moveRule = (b.purpose || "").includes("relocation") || (b.purpose || "").includes("work") || (b.purpose || "").includes("study")
-        ? `CRITICAL FOCUS ON RELOCATION/LONG-TERM STAY: Detail address registration (municipality/police), Tax ID/SSN, local bank account, health insurance, driver's license exchange, moving household goods/pets customs, and family reunification papers.`
-        : `Focus on border entry papers, exact visa/ESTA/eTA rules, transit connections, smoking zones, and customs limits.`;
-      const prompt = `You are WorldEntry. Write in natural, fluent, grammatically accurate language "${b.language || "en"}". From: "${b.origin}" -> To: "${b.destination}" | Purpose: "${b.purpose}". ${flightInfo} ${moveRule} Return ONLY valid JSON with keys: "riskLevel" (""|"warn"|"danger"), "securityAlert" (war/piracy alert), "freePreview" (EXACT PAPERS NEEDED, TRANSPORT & ENTRY / RELOCATION CHECKLIST, CUSTOMS & BANS), "fullProtocol" (STEP-BY-STEP INSTITUTIONS IN ORDER before & after arrival including address registration, tax ID, bank & health insurance, READY-TO-SIGN LETTER TEMPLATE), "emergencyCard" (Police, Ambulance, Port/Coast Guard numbers + Embassy), "downloadForms" (array of [{"name":"...","url":"https://..."}]).`;
+                  const b = await request.json();
+      const travelRule = b.flight
+        ? `User specified travel mode/details: "${b.flight}". Tailor route, duration, transit visas, tolls/vignettes, or airport smoking zones specifically to this.`
+        : `User left transport blank. Recommend the most practical way to travel from "${b.origin}" to "${b.destination}" (e.g. car/vignettes & train for nearby European routes, or exact flight connections/layovers & smoking zones for overseas routes).`;
+      const planRule = (b.purpose || "").includes("relocation") || (b.purpose || "").includes("work") || (b.purpose || "").includes("study") || (b.purpose || "").includes("nomad")
+        ? `LONG-TERM / RELOCATION FOCUS: Detail residence registration (municipality/police), Tax ID/SSN, local bank account, health insurance, driver's license exchange, moving personal belongings/pets customs, and permit steps.`
+        : `ENTRY / CREW FOCUS: Detail exact passport validity, visa/ESTA/eTA/Seaman's Book/OKTB requirements, and strict customs/cash/cigarette bans.`;
+      const prompt = `You are WorldEntry. Write in natural, fluent, grammatically accurate language "${b.language || "en"}". Origin/Passport: "${b.origin}" -> Destination: "${b.destination}" | Plan: "${b.purpose}". ${travelRule} ${planRule} Return ONLY valid JSON with keys: "riskLevel" (""|"warn"|"danger"), "securityAlert" (war/piracy alert), "freePreview" (EXACT PAPERS NEEDED, BEST TRANSPORT & ROUTE GUIDE, CUSTOMS & BANS), "fullProtocol" (STEP-BY-STEP INSTITUTIONS IN ORDER before & after arrival, READY-TO-SIGN LETTER TEMPLATE), "emergencyCard" (Police, Ambulance, Port/Roadside assistance numbers + Embassy), "downloadForms" (array of [{"name":"...","url":"https://..."}]).`;
+
 
       const raw = await askGemini(env.GEMINI_API_KEY, prompt, true);
       return new Response(raw.replace(/```json/gi, "").replace(/```/g, "").trim(), { headers: { ...cors, "Content-Type": "application/json" } });
