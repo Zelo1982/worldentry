@@ -66,29 +66,33 @@
     <section class="card search-card">
       <form id="entryForm">
         <div class="form-grid">
-          <div class="field">
-            <label for="originInput">1. From (Country, City or Port)</label>
-            <input type="text" id="originInput" list="worldLocations" placeholder="e.g. Croatia, Zagreb, Manila..." required />
-          </div>
-          <div class="field">
-            <label for="destInput">2. To (Destination Country, City or Port)</label>
-            <input type="text" id="destInput" list="worldLocations" placeholder="e.g. USA, Singapore, Houston..." required />
-          </div>
-          <div class="field">
-            <label for="purposeSelect">3. Purpose of Travel</label>
-            <select id="purposeSelect" required>
-              <option value="tourism">Tourism / Short Visit</option>
-              <option value="work">Work / Employment &amp; Moving</option>
-              <option value="study">School / University / Student</option>
-              <option value="seafarer">Seafarer / Crew Join &amp; Sign-Off</option>
-              <option value="nomad">Digital Nomad / Long Stay</option>
-            </select>
-          </div>
-          <div class="field">
-                    <label for="flightInput">4. Flight / Ferry / Car / Relocation Details (Optional)</label>
+                <div class="field">
+        <label for="originInput">1. Your Passport &amp; Departure City</label>
+        <input type="text" id="originInput" list="worldLocations" placeholder="e.g. Croatian passport, departing from Zagreb..." required />
+      </div>
 
-            <input type="text" id="flightInput" placeholder="Leave blank if no ticket yet, or enter e.g. LH1405 / CDG" />
-          </div>
+      <div class="field">
+        <label for="destInput">2. Destination Country, City or Port</label>
+        <input type="text" id="destInput" list="worldLocations" placeholder="e.g. Germany (Munich), Singapore, Houston..." required />
+      </div>
+
+      <div class="field">
+        <label for="purposeSelect">3. What is your plan?</label>
+        <select id="purposeSelect">
+          <option value="tourism">🏖️ Tourism / Holiday / Short Visit</option>
+          <option value="relocation">🏡 Relocation / Moving Permanently</option>
+          <option value="work">💼 Work / Employment / Business</option>
+          <option value="seafarer">⚓ Seafarer / Ship Crew Sign-On &amp; Off</option>
+          <option value="study">🎓 School / University / Student</option>
+          <option value="nomad">💻 Digital Nomad / Remote Work</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="flightInput">4. How are you traveling or extra details? (Optional)</label>
+        <input type="text" id="flightInput" placeholder="e.g. Flying via Frankfurt, driving by car with pets, or leave blank" />
+      </div>
+
         </div>
 
         <datalist id="worldLocations">
