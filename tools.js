@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  startWorldClocks();
+  
   loadDailyRates();
   setupUiLanguageSwitch();
   protectAiFromDoubleTranslate();
@@ -12,33 +12,7 @@ function protectAiFromDoubleTranslate() {
   });
 }
 
-function startWorldClocks() {
-  const zones = [
-    { id: "clock-utc", tz: "UTC" },
-    { id: "clock-eu", tz: "Europe/Zagreb" },
-    { id: "clock-sg", tz: "Asia/Singapore" },
-    { id: "clock-ny", tz: "America/New_York" },
-    { id: "clock-dxb", tz: "Asia/Dubai" },
-    { id: "clock-tyo", tz: "Asia/Tokyo" }
-  ];
 
-  function updateClocks() {
-    const now = new Date();
-    zones.forEach((z) => {
-      const el = document.getElementById(z.id);
-      if (el) {
-        el.textContent = now.toLocaleTimeString("en-GB", {
-          timeZone: z.tz,
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit"
-        });
-      }
-    });
-  }
-  updateClocks();
-  setInterval(updateClocks, 1000);
-}
 
 let exchangeRates = { EUR: 1, USD: 1.08, SGD: 1.45, GBP: 0.85, CHF: 0.94, AED: 3.97, JPY: 162.5, PHP: 62.4, AUD: 1.65, CAD: 1.48 };
 
