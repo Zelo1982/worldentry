@@ -29,17 +29,19 @@ export default {
       return new Response(JSON.stringify({ ok: true }), { headers: { ...cors, "Content-Type": "application/json" } });
     }
 
-    if (url.pathname === "/ask-ai" && request.method === "POST") {
+        if (url.pathname === "/ask-ai" && request.method === "POST") {
       try {
         const b = await request.json();
         const q = String(b.question || "").trim().slice(0, 400);
+        const ctxInfo = b.context ? ` User's currently selected trip context: [${b.context}].` : "";
         const lang = String(b.language || "en");
-        const ans = await askGemini(env.GEMINI_API_KEY, `You are WorldEntry AI Assistant. Write in natural, grammatically correct language "${lang}". Answer directly and concisely: ${q}`, false);
+        const ans = await askGemini(env.GEMINI_API_KEY, `You are WorldEntry AI Assistant. Write in natural, grammatically correct language "${lang}".${ctxInfo} Answer directly, practically, and concisely: ${q}`, false);
         return new Response(JSON.stringify({ answer: ans || "Please try asking again in a few seconds." }), { headers: { ...cors, "Content-Type": "application/json" } });
       } catch (e) {
         return new Response(JSON.stringify({ answer: "Notice: " + e.message }), { headers: { ...cors, "Content-Type": "application/json" } });
       }
     }
+
 
     if (url.pathname === "/ads" && request.method === "GET") {
       const ads = env.CHAT_KV ? {
@@ -79,9 +81,12 @@ export default {
         : mode === "best_option"
         ? `Compare the best transport modes (airplane, car, train, or ferry) for this route with durations and rules.`
         : `TRANSPORT IS AIRPLANE: Detail exact number of flights/layovers, terminal transfers, transit visa rules, and airport smoking zones.`;
-      const planRule = (b.purpose || "").includes("relocation") || (b.purpose || "").includes("work") || (b.purpose || "").includes("study") || (b.purpose || "").includes("nomad")
+            const planRule = (b.purpose || "") === "refugee"
+        ? `HUMANITARIAN / REFUGEE / TEMPORARY PROTECTION FOCUS: Detail border entry even without full passport, exact registration offices (Police/Ministry of Interior, Red Cross, UNHCR, Social Welfare), Temporary Protection / Asylum ID card, immediate right to work without work permit, free healthcare registration, school/kindergarten enrollment for children, housing & financial aid.`
+        : (b.purpose || "").includes("relocation") || (b.purpose || "").includes("work") || (b.purpose || "").includes("study") || (b.purpose || "").includes("nomad")
         ? `LONG-TERM / RELOCATION FOCUS: Detail residence registration (municipality/police), Tax ID/SSN, local bank account, health insurance, driver's license exchange, moving personal belongings/pets customs, and permit steps.`
         : `ENTRY / CREW FOCUS: Detail exact passport validity, visa/ESTA/eTA/Seaman's Book/OKTB requirements, and strict customs/cash/cigarette bans.`;
+
       const prompt = `You are WorldEntry. Write in natural, fluent, grammatically accurate language "${b.language || "en"}". Origin/Passport: "${b.origin}" -> Destination: "${b.destination}" | Plan: "${b.purpose}" | Transport: "${mode}". ${extra} ${modeRule} ${planRule} Return ONLY valid JSON with keys: "riskLevel" (""|"warn"|"danger"), "securityAlert" (war/piracy alert), "freePreview" (EXACT PAPERS NEEDED, ROUTE & TRANSPORT GUIDE, CUSTOMS & BANS), "fullProtocol" (STEP-BY-STEP INSTITUTIONS IN ORDER before & after arrival, READY-TO-SIGN LETTER TEMPLATE), "emergencyCard" (Police, Ambulance, Port/Roadside assistance numbers + Embassy), "downloadForms" (array of [{"name":"...","url":"https://..."}]).`;
            
 
