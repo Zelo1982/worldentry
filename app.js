@@ -271,10 +271,17 @@ async function handleProtocolSearch(e) {
 
     if (formsBox) {
       formsBox.innerHTML = "";
-      if (Array.isArray(data.downloadForms)) {
+            if (Array.isArray(data.downloadForms)) {
         data.downloadForms.forEach((item) => {
           const a = document.createElement("a");
-          a.href = item.url || "#";
+          let safeUrl = item.url || "#";
+          try {
+            const u = new URL(safeUrl);
+            if (u.pathname.length > 12 || safeUrl.toLowerCase().endsWith(".pdf")) {
+              safeUrl = "https://" + "www.google" + ".com/search?q=" + encodeURIComponent("site:" + u.hostname + " " + (item.name || ""));
+            }
+          } catch (e) {}
+          a.href = safeUrl;
           a.target = "_blank";
           a.rel = "noopener";
           a.className = "btn-download";
@@ -283,6 +290,7 @@ async function handleProtocolSearch(e) {
           formsBox.appendChild(a);
         });
       }
+
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
       copyBtn.className = "btn-download";
