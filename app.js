@@ -57,19 +57,19 @@ function renderBottomSections() {
 }
 
 function initAiAssistant() {
-  const chatSection = document.getElementById("communityChat");
-  if (!chatSection || document.getElementById("aiQaBox")) return;
+  const searchCard = document.querySelector(".search-card");
+  if (!searchCard || document.getElementById("aiQaBox")) return;
   const aiCard = document.createElement("section");
   aiCard.className = "card notranslate";
   aiCard.id = "aiQaBox";
   aiCard.innerHTML =
-    '<div class="section-head"><h2>🤖 Ask WorldEntry AI Assistant</h2><span class="muted-note">Instant answers on customs, ports, transit &amp; visas</span></div>' +
-    '<div id="aiQaMessages" style="max-height:220px;overflow-y:auto;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;margin-bottom:10px;font-size:0.9rem;color:#1e293b;">Ask any quick question (e.g. "How many cigarettes can I bring to Singapore?" or "Taxi from Changi airport to port?")</div>' +
+    '<div class="section-head"><h2>🤖 Ask WorldEntry AI Assistant</h2><span class="muted-note">Stuck? Ask anything about your selected route, visas, refuge, ports or customs</span></div>' +
+    '<div id="aiQaMessages" style="max-height:220px;overflow-y:auto;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;margin-bottom:10px;font-size:0.9rem;color:#1e293b;">Ask any quick question (it automatically sees your selected countries &amp; plan above!)</div>' +
     '<form id="aiQaForm" style="display:flex;gap:8px;flex-wrap:wrap;">' +
-    '<input type="text" id="aiQaInput" placeholder="Ask AI anything about travel, ports, visas or customs..." required style="flex:3;min-width:200px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
+    '<input type="text" id="aiQaInput" placeholder="Ask AI if you get stuck anywhere..." required style="flex:3;min-width:200px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />' +
     '<button type="submit" id="aiQaBtn" class="btn-primary" style="width:auto;padding:10px 18px;">Ask AI</button>' +
     '</form>';
-  chatSection.parentNode.insertBefore(aiCard, chatSection);
+  searchCard.parentNode.insertBefore(aiCard, searchCard.nextSibling);
 
   document.getElementById("aiQaForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -78,6 +78,14 @@ function initAiAssistant() {
     const box = document.getElementById("aiQaMessages");
     const q = inp.value.trim();
     if (!q) return;
+
+    const cit = document.getElementById("citizenshipSelect")?.value || "";
+    const orig = document.getElementById("originCountrySelect")?.value || "";
+    const oCity = document.getElementById("originCitySelect")?.value || "";
+    const dest = document.getElementById("destCountrySelect")?.value || "";
+    const dCity = document.getElementById("destCitySelect")?.value || "";
+    const plan = document.getElementById("purposeSelect")?.value || "";
+    const ctx = [cit && "Passport: " + cit, orig && "From: " + orig + (oCity ? " (" + oCity + ")" : ""), dest && "To: " + dest + (dCity ? " (" + dCity + ")" : ""), plan && "Plan: " + plan].filter(Boolean).join(", ");
 
     inp.value = "";
     btn.disabled = true;
@@ -90,7 +98,7 @@ function initAiAssistant() {
       const res = await fetch(WORKER_URL + "/ask-ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q, language: lang })
+        body: JSON.stringify({ question: q, context: ctx, language: lang })
       });
       const data = await res.json();
       box.innerHTML += '<div style="margin-top:4px;padding:8px;background:#fff;border-radius:6px;white-space:pre-wrap;"><strong>🤖 WorldEntry AI:</strong> ' + escapeHtml(data.answer) + '</div>';
@@ -103,6 +111,7 @@ function initAiAssistant() {
     }
   });
 }
+
 
 function initChatForm() {
   const container = document.getElementById("chatFormContainer");
