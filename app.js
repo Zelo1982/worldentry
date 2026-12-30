@@ -1,5 +1,5 @@
 const WORKER_URL = "https://" + "super-king-118d.zelo-oggy" + ".workers.dev";
-const STRIPE_PAYMENT_LINK = ""; // Ovdje lijepimo Stripe link za otkljucavanje PDF vodiča
+const STRIPE_PAYMENT_LINK = ""; // Ovdje lijepimo Stripe link za otkljucavanje PDF vodica
 const STRIPE_AD_LINK = "";      // Ovdje lijepimo Stripe link za 30-dnevnu reklamu
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -60,7 +60,7 @@ function initAiAssistant() {
   const chatSection = document.getElementById("communityChat");
   if (!chatSection || document.getElementById("aiQaBox")) return;
   const aiCard = document.createElement("section");
-  aiCard.className = "card";
+  aiCard.className = "card notranslate";
   aiCard.id = "aiQaBox";
   aiCard.innerHTML =
     '<div class="section-head"><h2>🤖 Ask WorldEntry AI Assistant</h2><span class="muted-note">Instant answers on customs, ports, transit &amp; visas</span></div>' +
@@ -186,11 +186,42 @@ async function handleSendChat(e) {
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 }
+
+async function showDestinationWeather(destQuery) {
+  const resultsArea = document.getElementById("resultsArea");
+  if (!resultsArea || !destQuery) return;
+  let wBox = document.getElementById("destWeatherBox");
+  if (!wBox) {
+    wBox = document.createElement("div");
+    wBox.id = "destWeatherBox";
+    wBox.className = "notranslate";
+    wBox.style.cssText = "background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:0.9rem;color:#0c4a6e;font-weight:600;";
+    resultsArea.insertBefore(wBox, resultsArea.firstChild);
+  }
+  wBox.textContent = "🌤️ Checking live weather at destination...";
+  try {
+    const cleanCity = destQuery.split("(")[0].split("-").pop().split(",").pop().trim();
+    const geoRes = await fetch("https://" + "geocoding-api.open-meteo" + ".com/v1/search?name=" + encodeURIComponent(cleanCity) + "&count=1");
+    const geo = await geoRes.json();
+    if (!geo.results || !geo.results[0]) { wBox.style.display = "none"; return; }
+    const { latitude, longitude, name, country } = geo.results[0];
+    const wRes = await fetch("https://" + "api.open-meteo" + ".com/v1/forecast?latitude=" + latitude + "&longitude=" + longitude + "&current_weather=true&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3");
+    const w = await wRes.json();
+    const cur = Math.round(w.current_weather.temperature);
+    const d1 = Math.round(w.daily.temperature_2m_max[1]) + "°/" + Math.round(w.daily.temperature_2m_min[1]) + "°C";
+    const d2 = Math.round(w.daily.temperature_2m_max[2]) + "°/" + Math.round(w.daily.temperature_2m_min[2]) + "°C";
+    wBox.style.display = "block";
+    wBox.textContent = "🌤️ Weather in " + name + " (" + (country || "") + "): Now " + cur + "°C | Tomorrow: " + d1 + " | Day 3: " + d2;
+  } catch (e) {
+    wBox.style.display = "none";
+  }
+}
 async function handleProtocolSearch(e) {
   e.preventDefault();
   const origin = document.getElementById("originInput").value.trim();
   const destination = document.getElementById("destInput").value.trim();
   const purpose = document.getElementById("purposeSelect").value;
+  const transport = document.getElementById("transportSelect") ? document.getElementById("transportSelect").value : "airplane";
   const flight = document.getElementById("flightInput").value.trim();
   const language = document.documentElement.lang || "en";
   const btn = document.getElementById("searchBtn");
@@ -207,6 +238,7 @@ async function handleProtocolSearch(e) {
   const emergencyBox = document.getElementById("emergencyCardBox");
 
   resultsArea.classList.remove("hidden");
+  showDestinationWeather(destination);
   securityBanner.className = "security-banner";
   securityText.textContent = "Checking war zones, maritime piracy alerts & entry restrictions...";
   freeOutput.textContent = "Loading exact checklist...";
@@ -215,7 +247,7 @@ async function handleProtocolSearch(e) {
     const response = await fetch(WORKER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ origin, destination, purpose, flight, language })
+      body: JSON.stringify({ origin, destination, purpose, transport, flight, language })
     });
     const data = await response.json();
 
@@ -242,6 +274,16 @@ async function handleProtocolSearch(e) {
           formsBox.appendChild(a);
         });
       }
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn-download";
+      copyBtn.textContent = "📋 Copy Checklist";
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText((data.freePreview || "") + "\n\n" + (data.fullProtocol || ""));
+        copyBtn.textContent = "✓ Copied!";
+        setTimeout(() => { copyBtn.textContent = "📋 Copy Checklist"; }, 2000);
+      };
+      formsBox.appendChild(copyBtn);
     }
 
     sessionStorage.setItem("we_last_full", data.fullProtocol || "");
@@ -255,7 +297,6 @@ async function handleProtocolSearch(e) {
     btn.textContent = "Show Exact Documents & Step-by-Step Plan";
   }
 }
-
 function handleStripeUnlock() {
   if (STRIPE_PAYMENT_LINK && STRIPE_PAYMENT_LINK.startsWith("http")) {
     window.location.href = STRIPE_PAYMENT_LINK;
@@ -301,7 +342,7 @@ function downloadCleanPdf() {
     "<html><head><title>" + title + "</title><style>body{font-family:Arial,sans-serif;padding:28px;line-height:1.6;}h1{border-bottom:2px solid #0066ff;padding-bottom:8px;}pre{white-space:pre-wrap;font-family:inherit;}</style></head><body>" +
     "<h1>WorldEntry — " + title + "</h1>" +
     "<p><strong>Emergency & Embassy Contacts:</strong> " + emerg + "</p>" +
-    "<h3>Phase 1: Required Papers, Flights & Customs</h3><pre>" + freeText + "</pre>" +
+    "<h3>Phase 1: Required Papers, Route & Customs</h3><pre>" + freeText + "</pre>" +
     "<h3>Phase 2–4: Institutions, Forms & Declarations</h3><pre>" + fullText + "</pre>" +
     "</body></html>"
   );
@@ -325,17 +366,16 @@ async function loadActiveAds() {
     });
   } catch (e) {}
 }
+
 function openSponsorModal() {
   let modal = document.getElementById("sponsorModalBox");
   if (modal) { modal.style.display = "flex"; return; }
-
   modal = document.createElement("div");
   modal.id = "sponsorModalBox";
   modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.75);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;";
 
   const box = document.createElement("div");
   box.style.cssText = "background:#fff;max-width:460px;width:100%;border-radius:12px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,0.25);";
-
   const head = document.createElement("div");
   head.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;";
   head.innerHTML = '<h3 style="margin:0;color:#0f172a;">Instant Ad Placement (30 Days)</h3>';
@@ -347,22 +387,22 @@ function openSponsorModal() {
 
   const info = document.createElement("p");
   info.style.cssText = "font-size:0.84rem;color:#475569;margin-bottom:10px;";
-  info.textContent = "Enter company details below. Don't have an ad text? Click Auto-Write Ad:";
+  info.textContent = "Enter company details below or click Auto-Write Ad:";
 
   const form = document.createElement("form");
   form.style.cssText = "display:flex;flex-direction:column;gap:8px;";
-  const fieldStyle = "padding:10px;border:1px solid #cbd5e1;border-radius:8px;";
+  const st = "padding:10px;border:1px solid #cbd5e1;border-radius:8px;";
 
   const brandInp = document.createElement("input");
   brandInp.placeholder = "Company / Brand Name";
   brandInp.required = true;
-  brandInp.style.cssText = fieldStyle;
+  brandInp.style.cssText = st;
 
   const urlInp = document.createElement("input");
   urlInp.type = "url";
   urlInp.placeholder = "Website Link (https://...)";
   urlInp.required = true;
-  urlInp.style.cssText = fieldStyle;
+  urlInp.style.cssText = st;
 
   const aiBtn = document.createElement("button");
   aiBtn.type = "button";
@@ -371,12 +411,12 @@ function openSponsorModal() {
 
   const textInp = document.createElement("input");
   textInp.maxLength = 150;
-  textInp.placeholder = "Ad Text (type yours or click Auto-Write above)";
+  textInp.placeholder = "Ad Text (type yours or click Auto-Write)";
   textInp.required = true;
-  textInp.style.cssText = fieldStyle;
+  textInp.style.cssText = st;
 
   const slotSel = document.createElement("select");
-  slotSel.style.cssText = fieldStyle;
+  slotSel.style.cssText = st;
   [["slot1", "Slot #1 — Top Banner (€149 / 30 days)"], ["slot2", "Slot #2 — Search Results (€199 / 30 days)"], ["slot3", "Slot #3 — Bottom Banner (€99 / 30 days)"]].forEach((o) => {
     const opt = document.createElement("option");
     opt.value = o[0];
@@ -393,11 +433,7 @@ function openSponsorModal() {
     if (!brandInp.value.trim()) return alert("Enter Company Name first.");
     aiBtn.textContent = "Writing ad...";
     try {
-      const res = await fetch(WORKER_URL + "/generate-ad", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ company: brandInp.value.trim(), url: urlInp.value.trim() })
-      });
+      const res = await fetch(WORKER_URL + "/generate-ad", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ company: brandInp.value.trim(), url: urlInp.value.trim() }) });
       const data = await res.json();
       textInp.value = data.text || (brandInp.value.trim() + " — Trusted global service.");
     } catch (e) {}
@@ -419,43 +455,7 @@ function openSponsorModal() {
   };
 
   [brandInp, urlInp, aiBtn, textInp, slotSel, payBtn].forEach((el) => form.appendChild(el));
-  box.appendChild(head);
-  box.appendChild(info);
-  box.appendChild(form);
+  box.append(head, info, form);
   modal.appendChild(box);
   document.body.appendChild(modal);
 }
-
-(function setupQuickPickers() {
-  const places = [
-    "Croatia - Zagreb (ZAG)", "Croatia - Split (SPU)", "Croatia - Dubrovnik (DBV)", "Croatia - Rijeka (RJK / Port)",
-    "Germany - Frankfurt (FRA)", "Germany - Munich (MUC)", "Germany - Hamburg (HAM / Port)", "Austria - Vienna (VIE)",
-    "United Kingdom - London (LHR / LGW)", "United Kingdom - Southampton (Port)", "Netherlands - Amsterdam (AMS)", "Netherlands - Rotterdam (Port)",
-    "France - Paris (CDG)", "France - Marseille (MRS / Port)", "Spain - Madrid (MAD)", "Spain - Barcelona (BCN / Port)",
-    "Italy - Rome (FCO)", "Italy - Milan (MXP)", "Italy - Genoa (GOA / Port)", "Norway - Oslo (OSL)", "Norway - Bergen (BGO / Port)",
-    "Greece - Athens / Piraeus (ATH / Port)", "Turkey - Istanbul (IST)", "United States - New York (JFK / EWR)", "United States - Houston (IAH / Port)",
-    "United States - Miami (MIA / Port)", "United States - Los Angeles (LAX / Port)", "Canada - Toronto (YYZ)", "Canada - Vancouver (YVR / Port)",
-    "United Arab Emirates - Dubai (DXB)", "United Arab Emirates - Abu Dhabi (AUH)", "Qatar - Doha (DOH)", "Saudi Arabia - Jeddah (JED / Port)",
-    "Singapore - Changi Airport / Port of Singapore (SIN)", "Philippines - Manila (MNL / Port)", "India - Mumbai (BOM / Port)",
-    "China - Shanghai (PVG / Port)", "Japan - Tokyo (HND / NRT)", "South Korea - Seoul (ICN)", "Australia - Sydney (SYD / Port)",
-    "Brazil - Sao Paulo / Santos (GRU / Port)", "Panama - Panama City / Balboa (PTY / Port)", "Egypt - Cairo / Suez Canal (CAI / Port)"
-  ];
-  ["originInput", "destInput"].forEach((id) => {
-    const inp = document.getElementById(id);
-    if (!inp) return;
-    const sel = document.createElement("select");
-    sel.style.marginTop = "6px";
-    const def = document.createElement("option");
-    def.value = "";
-    def.textContent = "▼ Or pick a major hub (you can type ANY city/airport above)...";
-    sel.appendChild(def);
-    places.forEach((p) => {
-      const o = document.createElement("option");
-      o.value = p;
-      o.textContent = p;
-      sel.appendChild(o);
-    });
-    sel.onchange = () => { if (sel.value) inp.value = sel.value; };
-    inp.parentNode.appendChild(sel);
-  });
-})();
