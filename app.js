@@ -203,28 +203,49 @@ async function showDestinationWeather(destQuery) {
   if (!wBox) {
     wBox = document.createElement("div");
     wBox.id = "destWeatherBox";
-    wBox.className = "notranslate";
-    wBox.style.cssText = "background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:0.9rem;color:#0c4a6e;font-weight:600;";
+    wBox.style.cssText = "background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:0.9rem;color:#0c4a6e;font-weight:600;line-height:1.5;";
     resultsArea.insertBefore(wBox, resultsArea.firstChild);
   }
-  wBox.textContent = "🌤️ Checking live weather at destination...";
+  wBox.textContent = "🕒 & 🌤️ Checking local time & weather for your route...";
   try {
-    const cleanCity = destQuery.split("(")[0].split("-").pop().split(",").pop().trim();
-    const geoRes = await fetch("https://" + "geocoding-api.open-meteo" + ".com/v1/search?name=" + encodeURIComponent(cleanCity) + "&count=1");
+    const cleanDest = destQuery.split("(")[0].split("-").pop().split(",").pop().trim();
+    const origCity = document.getElementById("originCitySelect")?.value || document.getElementById("originCountrySelect")?.value || "";
+    const geoRes = await fetch("https://" + "geocoding-api.open-meteo" + ".com/v1/search?name=" + encodeURIComponent(cleanDest) + "&count=1");
     const geo = await geoRes.json();
     if (!geo.results || !geo.results[0]) { wBox.style.display = "none"; return; }
-    const { latitude, longitude, name, country } = geo.results[0];
+    const { latitude, longitude, name, country, timezone } = geo.results[0];
+
+    let clockLine = "";
+    if (timezone) {
+      const now = new Date();
+      const destTime = now.toLocaleTimeString([], { timeZone: timezone, hour: "2-digit", minute: "2-digit" });
+      let origPart = "";
+      if (origCity) {
+        try {
+          const oRes = await fetch("https://" + "geocoding-api.open-meteo" + ".com/v1/search?name=" + encodeURIComponent(origCity) + "&count=1");
+          const oGeo = await oRes.json();
+          if (oGeo.results && oGeo.results[0] && oGeo.results[0].timezone) {
+            const oTime = now.toLocaleTimeString([], { timeZone: oGeo.results[0].timezone, hour: "2-digit", minute: "2-digit" });
+            origPart = origCity + ": " + oTime + "  |  ";
+          }
+        } catch (e) {}
+      }
+      clockLine = "🕒 Local Time — " + origPart + name + ": " + destTime + "\n";
+    }
+
     const wRes = await fetch("https://" + "api.open-meteo" + ".com/v1/forecast?latitude=" + latitude + "&longitude=" + longitude + "&current_weather=true&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3");
     const w = await wRes.json();
     const cur = Math.round(w.current_weather.temperature);
     const d1 = Math.round(w.daily.temperature_2m_max[1]) + "°/" + Math.round(w.daily.temperature_2m_min[1]) + "°C";
     const d2 = Math.round(w.daily.temperature_2m_max[2]) + "°/" + Math.round(w.daily.temperature_2m_min[2]) + "°C";
+    wBox.style.whiteSpace = "pre-line";
     wBox.style.display = "block";
-    wBox.textContent = "🌤️ Weather in " + name + " (" + (country || "") + "): Now " + cur + "°C | Tomorrow: " + d1 + " | Day 3: " + d2;
+    wBox.textContent = clockLine + "🌤️ Weather in " + name + " (" + (country || "") + "): Now " + cur + "°C | Tomorrow: " + d1 + " | Day 3: " + d2;
   } catch (e) {
     wBox.style.display = "none";
   }
 }
+
 async function handleProtocolSearch(e) {
   e.preventDefault();
   const origin = document.getElementById("originInput").value.trim();
