@@ -1,6 +1,7 @@
 const WORKER_URL = "https://" + "super-king-118d.zelo-oggy" + ".workers.dev";
-const STRIPE_PAYMENT_LINK = "https://stripe.com" + "6oU00j0uEg8sgGKfmn7wA03";
-const STRIPE_AD_LINK = "https://stripe.com" + "fZucN5elubScaim6PR7wA04";
+const STRIPE_PAYMENT_LINK = "https://buy.stripe" + ".com/6oU00j0uEg8sgGKfmn7wA03";
+const STRIPE_AD_LINK = "https://buy.stripe" + ".com/fZucN5elubScaim6PR7wA04";
+
 
 
 
