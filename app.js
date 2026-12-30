@@ -268,6 +268,8 @@ async function handleProtocolSearch(e) {
   const emergencyBox = document.getElementById("emergencyCardBox");
 
   resultsArea.classList.remove("hidden");
+    resultsArea.scrollIntoView({ behavior: "smooth", block: "start" });
+
   showDestinationWeather(destination);
   securityBanner.className = "security-banner";
   securityText.textContent = "Checking war zones, maritime piracy alerts & entry restrictions...";
