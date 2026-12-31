@@ -290,15 +290,25 @@ async function handleProtocolSearch(e) {
     securityText.textContent = data.securityAlert || "Standard entry rules apply.";
     freeOutput.textContent = data.freePreview || "";
     fullOutput.textContent = data.fullProtocol || "";
+        const unlockedUntil = parseInt(localStorage.getItem("we_unlocked_until") || "0", 10);
+    const isPaidReturn = new URLSearchParams(window.location.search).get("unlocked") === "true";
+    if (isPaidReturn) {
+      localStorage.setItem("we_unlocked_until", String(Date.now() + 30 * 24 * 60 * 60 * 1000));
+    }
+
     const freeCount = parseInt(localStorage.getItem("we_free_count") || "0", 10);
-    if (freeCount < 1) {
+    if (isPaidReturn || Date.now() < unlockedUntil) {
+      document.getElementById("paywallCard").classList.add("hidden");
+      document.getElementById("unlockedCard").classList.remove("hidden");
+    } else if (freeCount < 1) {
       localStorage.setItem("we_free_count", String(freeCount + 1));
       document.getElementById("paywallCard").classList.add("hidden");
       document.getElementById("unlockedCard").classList.remove("hidden");
-    } else if (new URLSearchParams(window.location.search).get("unlocked") !== "true") {
+    } else {
       document.getElementById("paywallCard").classList.remove("hidden");
       document.getElementById("unlockedCard").classList.add("hidden");
     }
+
 
     if (emergencyBox) {
       emergencyBox.textContent = "🆘 EMERGENCY & EMBASSY CARD: " + (data.emergencyCard || "Local Police/Ambulance & nearest Embassy.");
