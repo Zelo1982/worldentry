@@ -8,18 +8,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const LABELS = {
     "Croatia": "Croatia (Hrvatska)",
-    "United States": "United States (America / SAD)",
-    "Germany": "Germany (Njemačka)",
-    "United Kingdom": "United Kingdom (UK / Engleska)",
-    "Italy": "Italy (Italija)",
-    "Spain": "Spain (Španjolska)",
-    "France": "France (Francuska)",
     "Serbia": "Serbia (Srbija)",
     "Bosnia and Herzegovina": "Bosnia and Herzegovina (BiH)",
     "Montenegro": "Montenegro (Crna Gora)",
     "Slovenia": "Slovenia (Slovenija)",
+    "North Macedonia": "North Macedonia (Sjeverna Makedonija)",
+    "Germany": "Germany (Njemačka)",
     "Austria": "Austria (Austrija)",
     "Switzerland": "Switzerland (Švicarska)",
+    "Italy": "Italy (Italija)",
+    "United States": "United States (America / SAD)",
+    "United Kingdom": "United Kingdom (UK / Engleska)",
+    "Spain": "Spain (Španjolska)",
+    "France": "France (Francuska)",
     "Netherlands": "Netherlands (Nizozemska)",
     "Norway": "Norway (Norveška)",
     "Sweden": "Sweden (Švedska)",
@@ -35,22 +36,39 @@ document.addEventListener("DOMContentLoaded", async () => {
     "Japan": "Japan"
   };
 
-  const toEnglish = (val) => {
-    const clean = (val || "").replace(/\s*\(.*?\)\s*/g, "").trim();
-    return clean;
+  const LOCAL_CITIES = {
+    "serbia": ["Beograd (Belgrade)", "Niš", "Novi Sad", "Kragujevac", "Subotica", "Čačak", "Kraljevo", "Zrenjanin", "Pančevo", "Leskovac", "Užice", "Vranje", "Kruševac", "Šabac", "Valjevo", "Novi Pazar", "Pirot", "Smederevo"],
+    "croatia": ["Zagreb", "Split", "Rijeka", "Osijek", "Zadar", "Pula", "Slavonski Brod", "Karlovac", "Varaždin", "Šibenik", "Dubrovnik", "Sisak", "Velika Gorica", "Vinkovci", "Vukovar", "Bjelovar", "Koprivnica"],
+    "bosnia and herzegovina": ["Sarajevo", "Banja Luka", "Tuzla", "Zenica", "Mostar", "Bijeljina", "Brčko", "Bihać", "Prijedor", "Doboj", "Trebinje", "Travnik"],
+    "montenegro": ["Podgorica", "Nikšić", "Herceg Novi", "Bar", "Budva", "Kotor", "Tivat", "Ulcinj", "Cetinje", "Pljevlja", "Bijelo Polje"],
+    "slovenia": ["Ljubljana", "Maribor", "Celje", "Kranj", "Koper", "Velenje", "Novo Mesto", "Ptuj", "Nova Gorica"],
+    "north macedonia": ["Skopje", "Bitola", "Kumanovo", "Prilep", "Tetovo", "Ohrid", "Veles", "Štip"],
+    "germany": ["Berlin", "Munich (München)", "Frankfurt", "Hamburg", "Cologne (Köln)", "Stuttgart", "Düsseldorf", "Dortmund", "Essen", "Leipzig", "Bremen", "Nuremberg (Nürnberg)", "Hannover"],
+    "austria": ["Vienna (Wien)", "Graz", "Linz", "Salzburg", "Innsbruck", "Klagenfurt", "Villach"],
+    "switzerland": ["Zurich", "Geneva", "Basel", "Lausanne", "Bern", "Lucerne", "Lugano"],
+    "italy": ["Rome", "Milan", "Naples", "Turin", "Venice", "Florence", "Bologna", "Genoa", "Trieste", "Bari", "Verona"],
+    "united states": ["New York", "Los Angeles", "Chicago", "Houston", "Miami", "San Francisco", "Seattle", "Boston", "Washington D.C.", "Las Vegas", "Atlanta", "Dallas"],
+    "united kingdom": ["London", "Manchester", "Birmingham", "Liverpool", "Glasgow", "Edinburgh", "Bristol", "Southampton"],
+    "united arab emirates": ["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah", "Fujairah"]
   };
 
-  let worldData = [];
-  try {
-    const res = await fetch("https://" + "countriesnow.space/api/v0.1/countries");
-    const json = await res.json();
-    if (json && Array.isArray(json.data)) {
-      worldData = json.data.sort((a, b) => a.country.localeCompare(b.country));
-    }
-  } catch (e) {}
+  const toEnglish = (val) => (val || "").replace(/\s*\(.*?\)\s*/g, "").trim();
 
-  const baseList = worldData.length ? worldData.map((d) => d.country) : Object.keys(LABELS);
-  const displayCountries = baseList.map((c) => LABELS[c] || c);
+  let worldData = [];
+  const baseCountries = Array.from(new Set([...Object.keys(LABELS), "Argentina", "Belgium", "Bulgaria", "Chile", "Colombia", "Cyprus", "Czech Republic", "Denmark", "Egypt", "Estonia", "Finland", "Hungary", "Iceland", "Indonesia", "Ireland", "Israel", "Latvia", "Lithuania", "Luxembourg", "Malaysia", "Malta", "Mexico", "Morocco", "New Zealand", "Panama", "Peru", "Poland", "Portugal", "Qatar", "Romania", "Saudi Arabia", "Singapore", "Slovakia", "South Africa", "South Korea", "Thailand", "Ukraine", "Vietnam"])).sort();
+
+  let displayCountries = baseCountries.map((c) => LABELS[c] || c);
+
+  fetch("https://" + "countriesnow.space/api/v0.1/countries")
+    .then((r) => r.json())
+    .then((json) => {
+      if (json && Array.isArray(json.data)) {
+        worldData = json.data.sort((a, b) => a.country.localeCompare(b.country));
+        const merged = Array.from(new Set([...baseCountries, ...worldData.map((d) => d.country)])).sort();
+        displayCountries = merged.map((c) => LABELS[c] || c);
+      }
+    })
+    .catch(() => {});
 
   function setupComboBox(inputEl, getItems, onSelect) {
     inputEl.removeAttribute("list");
@@ -73,11 +91,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     menu.addEventListener("touchstart", (e) => { moved = false; startY = e.touches[0].clientY; }, { passive: true });
     menu.addEventListener("touchmove", (e) => { if (Math.abs(e.touches[0].clientY - startY) > 6) moved = true; }, { passive: true });
 
+    const normalize = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
     const renderList = (q) => {
-      const text = (q || "").trim().toLowerCase();
+      const text = normalize(q).trim();
       const all = getItems() || [];
       const matches = text
-        ? all.filter((item) => item.toLowerCase().includes(text)).slice(0, 120)
+        ? all.filter((item) => normalize(item).includes(text)).slice(0, 120)
         : all;
 
       if (!matches.length) {
@@ -112,8 +132,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const getCitiesFor = (countryVal) => {
     const eng = toEnglish(countryVal).toLowerCase();
+    const local = LOCAL_CITIES[eng] || [];
     const found = worldData.find((d) => d.country.toLowerCase() === eng);
-    return found && Array.isArray(found.cities) ? [...found.cities].sort((a, b) => a.localeCompare(b)) : [];
+    const apiCities = found && Array.isArray(found.cities) ? found.cities : [];
+    return Array.from(new Set([...local, ...apiCities]));
   };
 
   setupComboBox(citSel, () => displayCountries);
@@ -133,8 +155,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       const cName = toEnglish(citSel.value);
       const oName = toEnglish(origCountry.value);
       const dName = toEnglish(destCountry.value);
-      hOrig.value = "Citizenship: " + cName + " | From: " + oName + (origCity && origCity.value ? " (" + origCity.value + ")" : "");
-      hDest.value = dName + (destCity && destCity.value ? " (" + destCity.value + ")" : "");
+      hOrig.value = "Citizenship: " + cName + " | From: " + oName + (origCity && origCity.value ? " (" + toEnglish(origCity.value) + ")" : "");
+      hDest.value = dName + (destCity && destCity.value ? " (" + toEnglish(destCity.value) + ")" : "");
     }, true);
   }
 });
