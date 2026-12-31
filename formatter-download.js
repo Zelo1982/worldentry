@@ -1,4 +1,26 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const movePaywallToTop = () => {
+    const paywall = document.getElementById("paywallCard");
+    const resultsArea = document.getElementById("resultsArea");
+    const freeCard = document.getElementById("freeOutput")?.closest(".card");
+    if (paywall && resultsArea) {
+      if (freeCard && freeCard.nextSibling !== paywall) {
+        freeCard.parentNode.insertBefore(paywall, freeCard.nextSibling);
+      } else if (!freeCard && resultsArea.firstChild !== paywall) {
+        resultsArea.insertBefore(paywall, resultsArea.firstChild);
+      }
+    }
+  };
+
+  movePaywallToTop();
+  const form = document.getElementById("entryForm");
+  if (form) {
+    form.addEventListener("submit", () => {
+      setTimeout(movePaywallToTop, 100);
+      setTimeout(movePaywallToTop, 800);
+    });
+  }
+
   const formatTextToHtml = (raw) => {
     if (!raw) return "";
     let safe = raw
