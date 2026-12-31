@@ -29,8 +29,9 @@ document.addEventListener("DOMContentLoaded", () => {
     card.innerHTML = `<div class="section-head"><h2>📸 Discover ${city || country}</h2><span style="font-size:0.8rem;color:#64748b;">Landmarks & Culture${badge}</span></div><p style="color:#64748b;font-size:0.9rem;">Loading photos & detailed descriptions for ${placeLabel}...</p>`;
 
     const queryWiki = async (searchQuery) => {
-      const url = `https://wikipedia.org{encodeURIComponent(searchQuery)}&gsrlimit=12&prop=pageimages|extracts&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=640&format=json&origin=*`;
-      const res = await fetch(url);
+      const base = "https://en.wikipedia" + ".org/w/api.php?action=query&generator=search&gsrsearch=";
+      const params = "&gsrlimit=12&prop=pageimages|extracts&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=640&format=json&origin=*";
+      const res = await fetch(base + encodeURIComponent(searchQuery) + params);
       const data = await res.json();
       const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
       return pages.filter((p) => {
@@ -54,9 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (city) {
         addUnique(await queryWiki(`${city} ${country} tourist attraction OR landmark OR museum OR cathedral OR palace OR park`));
-        if (sights.length < 4) {
-          addUnique(await queryWiki(`${city} ${country}`));
-        }
+        if (sights.length < 4) addUnique(await queryWiki(`${city} ${country}`));
       }
       if (sights.length < 4 && country) {
         addUnique(await queryWiki(`${country} famous landmark OR tourist attraction OR national park OR historic site`));
@@ -71,7 +70,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const cardsHtml = sights.map((s) => {
-        const mapUrl = `https://google.com{encodeURIComponent(s.title + " " + (city || country))}`;
+        const mapBase = "https://www.google" + ".com/maps/search/?api=1&query=";
+        const mapUrl = mapBase + encodeURIComponent(s.title + " " + (city || country));
         let cleanDesc = s.extract.replace(/\s+/g, " ").trim();
         if (cleanDesc.length > 260) {
           cleanDesc = cleanDesc.slice(0, 257).replace(/\s+\S*$/, "") + "...";
