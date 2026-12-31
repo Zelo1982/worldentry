@@ -460,7 +460,8 @@ function openSponsorModal() {
 
   const slotSel = document.createElement("select");
   slotSel.style.cssText = st;
-  [["slot1", "Slot #1 — Top Banner (€149 / 30 days)"], ["slot2", "Slot #2 — Search Results (€199 / 30 days)"], ["slot3", "Slot #3 — Bottom Banner (€99 / 30 days)"]].forEach((o) => {
+      [["slot1", "Slot #1 — Top Banner (€79 / 30 days)"], ["slot2", "Slot #2 — Search Results (€99 / 30 days)"], ["slot3", "Slot #3 — Bottom Banner (€49 / 30 days)"]].forEach((o) => {
+
     const opt = document.createElement("option");
     opt.value = o[0];
     opt.textContent = o[1];
@@ -486,8 +487,11 @@ function openSponsorModal() {
   form.onsubmit = async (ev) => {
     ev.preventDefault();
     const pendingAd = { text: textInp.value.trim(), url: urlInp.value.trim(), slot: slotSel.value };
-    localStorage.setItem("we_pending_ad", JSON.stringify(pendingAd));
-    if (STRIPE_AD_LINK && STRIPE_AD_LINK.startsWith("http")) {
+          const adLinks = { slot1: "https://buy.stripe" + ".com/dRm5kDb9iaO8eyC6PR7wA07", slot2: "https://buy.stripe" + ".com/fZucN5elubScaim6PR7wA04", slot3: "https://buy.stripe" + ".com/28EfZh2CM3lG6267TV7wA05" };
+      const chosenLink = adLinks[slotSel.value] || STRIPE_AD_LINK;
+      if (chosenLink && chosenLink.startsWith("http")) {
+        window.location.href = chosenLink;
+
       window.location.href = STRIPE_AD_LINK;
     } else {
       await fetch(WORKER_URL + "/ads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pendingAd) });
