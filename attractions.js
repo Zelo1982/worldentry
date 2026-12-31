@@ -4,7 +4,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!form || !resultsArea) return;
 
   form.addEventListener("submit", async () => {
-    const country = (document.getElementById("destCountrySelect")?.value || "").trim();
+        const country = (document.getElementById("destCountrySelect")?.value || "").replace(/\s*\(.*?\)\s*/g, "").trim();
+
     const city = (document.getElementById("destCitySelect")?.value || "").trim();
     const purpose = document.getElementById("purposeSelect")?.value || "";
     const placeLabel = city ? `${city}, ${country}` : country;
