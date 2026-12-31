@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
   watchAndFormat("freeOutput");
   watchAndFormat("fullOutput");
 
-  document.addEventListener("click", (e) => {
+  document.addEventListener("click", async (e) => {
     const btn = e.target.closest("button, a");
     if (!btn) return;
     const label = (btn.innerText || btn.textContent || "").toLowerCase();
@@ -45,7 +45,16 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (id.includes("download") || id.includes("pdf") || label.includes("download") || label.includes("save offline") || label.includes("preuzmi")) {
+    if (
+      id.includes("download") ||
+      id.includes("pdf") ||
+      id.includes("offline") ||
+      label.includes("download") ||
+      label.includes("save") ||
+      label.includes("spremi") ||
+      label.includes("preuzmi") ||
+      label.includes("izvanmrežno")
+    ) {
       e.preventDefault();
       e.stopImmediatePropagation();
 
@@ -55,35 +64,37 @@ document.addEventListener("DOMContentLoaded", () => {
         .filter((s) => s && s.trim().length > 0)
         .join("\n\n");
 
-      if (!combined.trim()) return;
-
-      const isInAppBrowser = /FBAN|FBAV|Instagram|Messenger|WhatsApp|Line|Snapchat/i.test(navigator.userAgent);
-
-      if (!isInAppBrowser) {
-        try {
-          const blob = new Blob([combined], { type: "text/plain;charset=utf-8" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "WorldEntry-Guide.txt";
-          document.body.appendChild(a);
-          a.click();
-          setTimeout(() => {
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-          }, 500);
-        } catch (err) {}
+      if (!combined.trim()) {
+        alert("Please search a route first before saving the guide.");
+        return;
       }
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(combined).catch(() => {});
       }
 
-      alert(
-        isInAppBrowser
-          ? "Guide copied to clipboard! (Messenger/WhatsApp blocks direct file downloads — paste directly into Notes/WhatsApp)."
-          : "Guide downloaded (WorldEntry-Guide.txt) and copied to clipboard!"
-      );
+      try {
+        const file = new File([combined], "WorldEntry-Guide.txt", { type: "text/plain" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: "WorldEntry Travel Guide",
+            files: [file]
+          });
+          return;
+        }
+      } catch (err) {}
+
+      try {
+        const dataUrl = "data:text/plain;charset=utf-8," + encodeURIComponent(combined);
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = "WorldEntry-Guide.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (err) {}
+
+      alert("Guide saved & copied! You can also paste it directly into WhatsApp, Notes, or Email.");
     }
   }, true);
 });
