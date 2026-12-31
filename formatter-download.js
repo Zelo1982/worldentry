@@ -1,26 +1,97 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const movePaywallToTop = () => {
-    const paywall = document.getElementById("paywallCard");
-    const resultsArea = document.getElementById("resultsArea");
+  const resultsArea = document.getElementById("resultsArea");
+  const form = document.getElementById("entryForm");
+  if (!resultsArea || !form) return;
+
+  // Kreiraj čisti full-screen modal prozor za rezultate
+  const modalOverlay = document.createElement("div");
+  modalOverlay.id = "weResultsModal";
+  modalOverlay.style.cssText = "display:none;position:fixed;inset:0;z-index:99999;background:#f1f5f9;overflow-y:auto;-webkit-overflow-scrolling:touch;";
+
+  const modalHeader = document.createElement("div");
+  modalHeader.style.cssText = "position:sticky;top:0;z-index:100000;background:#0f172a;color:#ffffff;padding:12px 14px;box-shadow:0 4px 12px rgba(0,0,0,0.18);";
+  modalHeader.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:860px;margin:0 auto;">
+      <div>
+        <div style="font-size:0.75rem;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;">WorldEntry Protocol</div>
+        <strong id="weModalRouteTitle" style="font-size:0.98rem;color:#ffffff;">Tvoj plan putovanja</strong>
+      </div>
+      <button type="button" id="weCloseModalBtn" style="background:#ef4444;color:#ffffff;border:none;border-radius:10px;padding:8px 14px;font-weight:700;font-size:0.88rem;cursor:pointer;">✕ Zatvori</button>
+    </div>
+    <div style="display:flex;gap:6px;overflow-x:auto;padding-top:10px;max-width:860px;margin:0 auto;">
+      <button type="button" data-jump="free" style="flex:1;white-space:nowrap;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:0.8rem;font-weight:600;cursor:pointer;">📄 Dokumenti</button>
+      <button type="button" data-jump="nav" style="flex:1;white-space:nowrap;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:0.8rem;font-weight:600;cursor:pointer;">🧭 Navigacija</button>
+      <button type="button" data-jump="guide" style="flex:1;white-space:nowrap;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:0.8rem;font-weight:600;cursor:pointer;">🔓 Cijeli vodič</button>
+      <button type="button" data-jump="sights" style="flex:1;white-space:nowrap;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:0.8rem;font-weight:600;cursor:pointer;">📸 Znamenitosti</button>
+    </div>
+  `;
+
+  const modalBody = document.createElement("div");
+  modalBody.style.cssText = "max-width:860px;margin:0 auto;padding:14px 12px 60px;";
+
+  modalOverlay.appendChild(modalHeader);
+  modalOverlay.appendChild(modalBody);
+  document.body.appendChild(modalOverlay);
+
+  // Premjesti resultsArea unutar novog prozora
+  modalBody.appendChild(resultsArea);
+
+  const organizeSections = () => {
     const freeCard = document.getElementById("freeOutput")?.closest(".card");
-    if (paywall && resultsArea) {
-      if (freeCard && freeCard.nextSibling !== paywall) {
-        freeCard.parentNode.insertBefore(paywall, freeCard.nextSibling);
-      } else if (!freeCard && resultsArea.firstChild !== paywall) {
-        resultsArea.insertBefore(paywall, resultsArea.firstChild);
+    const navCard = document.getElementById("navigationCard");
+    const paywall = document.getElementById("paywallCard");
+    const unlocked = document.getElementById("unlockedCard");
+    const sights = document.getElementById("attractionsCard");
+
+    // Logičan redoslijed: 1. Dokumenti -> 2. Navigacija -> 3. Otključavanje/Cijeli vodič -> 4. Znamenitosti
+    [freeCard, navCard, paywall, unlocked, sights].forEach((el) => {
+      if (el && el.parentNode === resultsArea) {
+        resultsArea.appendChild(el);
       }
-    }
+    });
   };
 
-  movePaywallToTop();
-  const form = document.getElementById("entryForm");
-  if (form) {
-    form.addEventListener("submit", () => {
-      setTimeout(movePaywallToTop, 100);
-      setTimeout(movePaywallToTop, 800);
-    });
-  }
+  // Brzi skok na odabranu sekciju jednim dodirom
+  modalHeader.addEventListener("click", (e) => {
+    const jumpBtn = e.target.closest("[data-jump]");
+    if (!jumpBtn) return;
+    const targetMap = {
+      free: document.getElementById("freeOutput")?.closest(".card"),
+      nav: document.getElementById("navigationCard"),
+      guide: document.getElementById("unlockedCard")?.classList.contains("hidden")
+        ? document.getElementById("paywallCard")
+        : document.getElementById("unlockedCard"),
+      sights: document.getElementById("attractionsCard")
+    };
+    const targetEl = targetMap[jumpBtn.dataset.jump];
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
 
+  document.getElementById("weCloseModalBtn").addEventListener("click", () => {
+    modalOverlay.style.display = "none";
+    document.body.style.overflow = "";
+  });
+
+  form.addEventListener("submit", () => {
+    const destC = (document.getElementById("destCountrySelect")?.value || "").replace(/\s*\(.*?\)\s*/g, "").trim();
+    const destCity = (document.getElementById("destCitySelect")?.value || "").trim();
+    const titleEl = document.getElementById("weModalRouteTitle");
+    if (titleEl) {
+      titleEl.textContent = destCity ? `${destCity}, ${destC}` : (destC || "Tvoj plan putovanja");
+    }
+    resultsArea.classList.remove("hidden");
+    modalOverlay.style.display = "block";
+    modalOverlay.scrollTop = 0;
+    document.body.style.overflow = "hidden";
+
+    setTimeout(organizeSections, 150);
+    setTimeout(organizeSections, 900);
+    setTimeout(organizeSections, 2000);
+  });
+
+  // Lijepo formatiranje teksta u pregledne odlomke
   const formatTextToHtml = (raw) => {
     if (!raw) return "";
     let safe = raw
@@ -57,6 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
   watchAndFormat("freeOutput");
   watchAndFormat("fullOutput");
 
+  // Pouzdano preuzimanje i dijeljenje vodiča
   document.addEventListener("click", async (e) => {
     const btn = e.target.closest("button, a");
     if (!btn) return;
