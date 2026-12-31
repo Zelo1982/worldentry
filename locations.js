@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let worldData = [];
 
   try {
-    const res = await fetch("https://" + "countriesnow.space" + "/api/v0.1/countries");
+    const res = await fetch("https://" + "countriesnow.space/api/v0.1/countries");
     const json = await res.json();
     if (json && Array.isArray(json.data)) {
       worldData = json.data.sort((a, b) => a.country.localeCompare(b.country));
@@ -18,35 +18,37 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const countries = worldData.length
     ? worldData.map((d) => d.country)
-    : ["Croatia", "Germany", "United States", "United Kingdom", "Singapore", "United Arab Emirates", "Italy", "Austria", "France", "Spain", "Netherlands", "Norway", "Philippines", "India", "China", "Japan", "Australia", "Canada", "Brazil", "Mexico", "Ukraine"];
+    : ["Croatia", "Germany", "United States", "United Kingdom", "Singapore", "United Arab Emirates", "Philippines", "India", "Italy", "Spain", "France", "Netherlands", "Norway", "Brazil", "Australia", "Japan"];
 
-  const fillCountries = (sel, firstLabel) => {
-    sel.innerHTML = '<option value="">' + firstLabel + "</option>" +
-      countries.map((c) => '<option value="' + c + '">' + c + "</option>").join("");
+  const fillCountries = (listId) => {
+    const dl = document.getElementById(listId);
+    if (!dl) return;
+    dl.innerHTML = countries.map((c) => '<option value="' + c + '"></option>').join("");
   };
 
-  fillCountries(citSel, "Select Your Citizenship / Passport...");
-  fillCountries(origCountry, "Select Departure Country...");
-  fillCountries(destCountry, "Select Destination Country...");
+  fillCountries("citizenshipList");
+  fillCountries("originCountryList");
+  fillCountries("destCountryList");
 
-  function bindCityDropdown(countrySel, citySel, cityLabel) {
-    countrySel.addEventListener("change", () => {
-      const selected = countrySel.value;
-      const found = worldData.find((d) => d.country === selected);
-      if (found && Array.isArray(found.cities) && found.cities.length > 0) {
+  function bindCityDropdown(countryInp, cityInp, cityListId) {
+    const updateCities = () => {
+      const typed = (countryInp.value || "").trim().toLowerCase();
+      const found = worldData.find((d) => d.country.toLowerCase() === typed);
+      const dl = document.getElementById(cityListId);
+      if (!dl) return;
+      if (found && Array.isArray(found.cities) && found.cities.length) {
         const sortedCities = [...found.cities].sort((a, b) => a.localeCompare(b));
-        citySel.innerHTML = '<option value="">' + cityLabel + " (Optional)</option>" +
-          sortedCities.map((city) => '<option value="' + city + '">' + city + "</option>").join("");
-        citySel.style.display = "block";
+        dl.innerHTML = sortedCities.map((city) => '<option value="' + city + '"></option>').join("");
       } else {
-        citySel.innerHTML = '<option value="">All cities / ports</option>';
-        citySel.style.display = "none";
+        dl.innerHTML = "";
       }
-    });
+    };
+    countryInp.addEventListener("input", updateCities);
+    countryInp.addEventListener("change", updateCities);
   }
 
-  bindCityDropdown(origCountry, origCity, "Select Departure City");
-  bindCityDropdown(destCountry, destCity, "Select Destination City");
+  bindCityDropdown(origCountry, origCity, "originCityList");
+  bindCityDropdown(destCountry, destCity, "destCityList");
 
   const form = document.getElementById("entryForm");
   if (form) {
@@ -65,8 +67,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         hDest.id = "destInput";
         form.appendChild(hDest);
       }
-      hOrig.value = "Citizenship: " + citSel.value + " | Departing from: " + origCountry.value + (origCity.value ? ", " + origCity.value : "");
-      hDest.value = destCountry.value + (destCity.value ? " (" + destCity.value + ")" : "");
+      hOrig.value = "Citizenship: " + citSel.value + " | From: " + origCountry.value + (origCity && origCity.value ? " (" + origCity.value + ")" : "");
+      hDest.value = destCountry.value + (destCity && destCity.value ? " (" + destCity.value + ")" : "");
     }, true);
   }
 });
