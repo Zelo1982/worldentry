@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!el) return;
     const apply = () => {
       const txt = el.innerText || el.textContent || "";
-      if (txt.trim() && !el.dataset.formattedText || el.dataset.lastRaw !== txt) {
+      if ((txt.trim() && !el.dataset.formattedText) || el.dataset.lastRaw !== txt) {
         el.dataset.lastRaw = txt;
         el.dataset.formattedText = "1";
         el.innerHTML = formatTextToHtml(txt);
@@ -41,7 +41,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const label = (btn.innerText || btn.textContent || "").toLowerCase();
     const id = (btn.id || "").toLowerCase();
 
-    if (id.includes("download") || id.includes("pdf") || label.includes("download") || label.includes("save offline") || label.includes("pdf")) {
+    if (id.includes("unlock") || label.includes("unlock") || label.includes("otključaj") || label.includes("otkljucaj")) {
+      return;
+    }
+
+    if (id.includes("download") || id.includes("pdf") || label.includes("download") || label.includes("save offline") || label.includes("preuzmi")) {
       e.preventDefault();
       e.stopImmediatePropagation();
 
@@ -77,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       alert(
         isInAppBrowser
-          ? "Guide copied to clipboard! (Messenger/WhatsApp blocks direct file downloads — open in Safari/Chrome or paste directly into Notes/WhatsApp)."
+          ? "Guide copied to clipboard! (Messenger/WhatsApp blocks direct file downloads — paste directly into Notes/WhatsApp)."
           : "Guide downloaded (WorldEntry-Guide.txt) and copied to clipboard!"
       );
     }
