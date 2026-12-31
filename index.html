@@ -60,32 +60,28 @@
     <section class="card search-card">
       <form id="entryForm">
         <div class="form-grid">
-                          <div class="field">
-        <label for="citizenshipSelect">1. Your Citizenship / Passport</label>
-        <select id="citizenshipSelect" required>
-          <option value="">Loading all countries...</option>
-        </select>
-      </div>
+                <div class="field">
+          <label for="citizenshipSelect">1. Your Citizenship (Passport)</label>
+          <input type="text" id="citizenshipSelect" list="citizenshipList" placeholder="Type or select country..." required autocomplete="off" />
+          <datalist id="citizenshipList"></datalist>
+        </div>
 
-      <div class="field">
-        <label for="originCountrySelect">2. Departing From (Country &amp; City)</label>
-        <select id="originCountrySelect" required>
-          <option value="">Select Departure Country...</option>
-        </select>
-        <select id="originCitySelect" style="margin-top:8px;display:none;">
-          <option value="">Select Departure City...</option>
-        </select>
-      </div>
+        <div class="field">
+          <label for="originCountrySelect">2. Departure Country & City</label>
+          <input type="text" id="originCountrySelect" list="originCountryList" placeholder="Type departure country..." required autocomplete="off" />
+          <datalist id="originCountryList"></datalist>
+          <input type="text" id="originCitySelect" list="originCityList" placeholder="Type or select departure city..." style="margin-top:8px;" autocomplete="off" />
+          <datalist id="originCityList"></datalist>
+        </div>
 
-      <div class="field">
-        <label for="destCountrySelect">3. Destination (Country &amp; City)</label>
-        <select id="destCountrySelect" required>
-          <option value="">Select Destination Country...</option>
-        </select>
-        <select id="destCitySelect" style="margin-top:8px;display:none;">
-          <option value="">Select Destination City...</option>
-        </select>
-      </div>
+        <div class="field">
+          <label for="destCountrySelect">3. Destination Country & City</label>
+          <input type="text" id="destCountrySelect" list="destCountryList" placeholder="Type destination country..." required autocomplete="off" />
+          <datalist id="destCountryList"></datalist>
+          <input type="text" id="destCitySelect" list="destCityList" placeholder="Type or select destination city..." style="margin-top:8px;" autocomplete="off" />
+          <datalist id="destCityList"></datalist>
+        </div>
+                  
 
       <div class="field">
         <label for="purposeSelect">4. What is your plan?</label>
