@@ -72,17 +72,22 @@ export default {
              const b = await request.json();
       const mode = b.transport || "airplane";
       const extra = b.flight ? `Extra details: "${b.flight}".` : "";
-      const modeRule = mode === "car"
-        ? `TRANSPORT IS CAR/VAN: Detail highway vignettes/tolls, international driver's license, Green Card insurance, border crossings, car registration/import if moving, and vehicle customs.`
+              const modeRule = mode === "truck"
+        ? `TRANSPORT IS COMMERCIAL TRUCK / HGV (KAMION): DO NOT mention airplanes, flights, or airports. Detail exact commercial freight border crossings, CMR consignment note, digital tachograph rules, axle weight/height limits, highway tolls/vignettes (e.g., ENP, HU-GO, GO-Box), weekend/holiday HGV driving bans, and mandatory customs clearance terminals.`
+        : mode === "car"
+        ? `TRANSPORT IS CAR / VAN: DO NOT mention airplanes, flights, or airports. Detail exact highway route, border crossings, vehicle registration, Green Card insurance, vignettes/tolls, and mandatory car safety equipment.`
         : mode === "train_bus"
-        ? `TRANSPORT IS TRAIN/BUS: Detail rail/bus connections, border passport checks on board, luggage rules, and station transit.`
+        ? `TRANSPORT IS TRAIN / BUS: DO NOT mention airplanes, flights, or airports. Detail international rail/bus operators, main stations, border passport checks on board, and luggage rules.`
         : mode === "ship_ferry"
-        ? `TRANSPORT IS SHIP/FERRY/MARITIME: Detail port entry, ferry/vehicle boarding, Seaman's Book/OKTB/Shore Pass if crew, and maritime customs.`
+        ? `TRANSPORT IS SHIP / FERRY / MARITIME: DO NOT mention airplanes unless connecting to port. Detail ferry operators, departure/arrival ports, vehicle/passenger check-in, and maritime customs.`
         : mode === "best_option"
-        ? `Compare the best transport modes (airplane, car, train, or ferry) for this route with durations and rules.`
-        : `TRANSPORT IS AIRPLANE: Detail exact number of flights/layovers, terminal transfers, transit visa rules, and airport smoking zones.`;
-            
-                 const planRule = (b.purpose || "") === "refugee"
+        ? `Compare the best transport modes (Plane vs Car/Truck vs Train/Bus) for this route with approximate durations and border rules.`
+        : `TRANSPORT IS AIRPLANE: Detail direct/connecting flight options, layovers, airport terminals, baggage rules, and airport smoking zones.`;
+          
+                       const planRule = (b.purpose || "") === "business"
+        ? `BUSINESS / OFFICIAL TRIP FOCUS: Detail business invitation letter / company travel order (putni nalog), commercial sample customs rules, short-term business visa/visa-free limits, and tax/per-diem compliance.`
+        : (b.purpose || "").includes("humanitarian") || (b.purpose || "") === "refugee"
+
         ? `HUMANITARIAN / REFUGEE / TEMPORARY PROTECTION FOCUS: Give an exhaustive step-by-step chronological guide: 1) Border entry even without full passport, 2) Police/Ministry of Interior registration (exact forms & instant certificate), 3) Tax ID (OIB/TIN) & Bank account, 4) Health Insurance (HZZO/state health - exact police paper needed & deadlines), 5) Right to work without work permit, 6) School/kindergarten enrollment, Social Welfare financial/housing aid, and Red Cross/UNHCR support.`
         : (b.purpose || "") === "minor_study"
         ? `UNACCOMPANIED MINOR / CHILD STUDYING ALONE FOCUS: Detail mandatory legal guardian appointment (Social Welfare Center / Centar za socijalnu skrb) even when guardian has no temporary residence yet, notarized/apostilled parental consent, temporary residence permit for minor schooling, school enrollment, and mandatory health insurance steps in strict chronological order.`
