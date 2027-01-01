@@ -431,7 +431,8 @@ function openVideoAdModal() {
     '<option value="6|6MONTHS">6 Months — €670.50 (25% OFF • Code 6MONTHS)</option>' +
     '<option value="12|1YEAR">12 Months — €1,162.20 (35% OFF • Code 1YEAR)</option>' +
     '</select>' +
-    '<button type="submit" class="btn-unlock" style="margin-top:4px;">Continue to Video Checkout (€149/mo) →</button>' +
+        '<button type="submit" style="margin-top:4px;padding:12px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:800;font-size:0.95rem;cursor:pointer;">Continue to Video Checkout (€149/mo) →</button>' +
+
     '</form>';
   vm.appendChild(box);
   document.body.appendChild(vm);
