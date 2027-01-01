@@ -419,7 +419,7 @@ function openVideoAdModal() {
     '<h3 style="margin:0;color:#0f172a;">🎬 VIP Video Ad — €149 / 30 Days</h3>' +
     '<button type="button" id="weCloseVidModal" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>' +
     '</div>' +
-    '<form id="weVidAdForm" style="display:flex;flex-direction:column;gap:9px;">' +
+        '<div id="weVidAdForm" style="display:flex;flex-direction:column;gap:9px;">' +
     '<input id="weVidBrand" required placeholder="Company / Brand Name (e.g. Revolut, A1, Erste)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
     '<input id="weVidUrl" type="url" required placeholder="Destination Website Link (https://...)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
     '<input id="weVidMedia" type="url" placeholder="MP4 Video or Logo URL (Optional)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
@@ -431,14 +431,17 @@ function openVideoAdModal() {
     '<option value="6|6MONTHS">6 Months — €670.50 (25% OFF • Code 6MONTHS)</option>' +
     '<option value="12|1YEAR">12 Months — €1,162.20 (35% OFF • Code 1YEAR)</option>' +
     '</select>' +
-        '<button type="submit" style="margin-top:4px;padding:12px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:800;font-size:0.95rem;cursor:pointer;">Continue to Video Checkout (€149/mo) →</button>' +
-
-    '</form>';
+    '<button type="button" id="weVidSubmitBtn" style="margin-top:4px;padding:12px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:800;font-size:0.95rem;cursor:pointer;">Continue to Video Checkout (€149/mo) →</button>' +
+    '</div>';
   vm.appendChild(box);
   document.body.appendChild(vm);
   document.getElementById("weCloseVidModal").onclick = () => { vm.style.display = "none"; };
-  document.getElementById("weVidAdForm").onsubmit = (ev) => {
-    ev.preventDefault();
+  document.getElementById("weVidSubmitBtn").onclick = () => {
+    if (!document.getElementById("weVidBrand").value.trim() || !document.getElementById("weVidUrl").value.trim() || !document.getElementById("weVidText").value.trim()) {
+      alert("Please fill in Company Name, Website Link, and Video Headline.");
+      return;
+    }
+
     const parts = document.getElementById("weVidDur").value.split("|");
     const months = Number(parts[0]) || 1;
     const code = parts[1] || "";
