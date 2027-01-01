@@ -192,3 +192,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }, true);
 });
+document.addEventListener("DOMContentLoaded", () => {
+  const cvUrl = "https://" + "seafarer-cv-ai." + "pages.dev/";
+  const cbtUrl = "https://" + "maritime-cbt-ai." + "pages.dev/";
+  const enhanceAdBanners = () => {
+    document.querySelectorAll('[id*="ad"], [class*="ad-"], [class*="banner"], .sponsor-bar').forEach((el) => {
+      const txt = el.textContent || "";
+      if (el.dataset.iconEnhanced === txt) return;
+      if (txt.includes("seafarer-cv-ai")) {
+        el.dataset.iconEnhanced = txt;
+        el.innerHTML = `<a href="${cvUrl}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;text-align:left;">
+          <img src="/icon-cv.png.jpg" alt="Seafarer CV AI" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+          <div style="flex:1;line-height:1.35;"><strong>Seafarer CV AI</strong><br><span style="font-size:0.85rem;opacity:0.9;">Build a Professional Maritime &amp; Offshore CV in 60s →</span></div>
+        </a>`;
+      } else if (txt.includes("maritime-cbt-ai")) {
+        el.dataset.iconEnhanced = txt;
+        el.innerHTML = `<a href="${cbtUrl}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;text-align:left;">
+          <img src="${cbtUrl}icon.png" onerror="this.src='/icon-cv.png.jpg'" alt="Maritime CBT AI" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+          <div style="flex:1;line-height:1.35;"><strong>Maritime Training &amp; CBT AI</strong><br><span style="font-size:0.85rem;opacity:0.9;">Practice Deck &amp; Engine Knowledge Anywhere →</span></div>
+        </a>`;
+      }
+    });
+  };
+  setInterval(enhanceAdBanners, 800);
+});
