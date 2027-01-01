@@ -92,10 +92,14 @@ export default {
         } catch (e) {
           list = existingRaw ? [{ text: existingRaw }] : [];
         }
+                const months = Math.max(1, Math.min(12, Number(b.months) || 1));
         list.push({
-          text: String(b.text).trim(),
-          expires: Date.now() + 30 * 24 * 60 * 60 * 1000
+          text: String(b.text).trim().slice(0, 150),
+          url: b.url ? String(b.url).trim().slice(0, 300) : "",
+          logo: b.logo ? String(b.logo).trim().slice(0, 400) : "",
+          expires: Date.now() + months * 30 * 24 * 60 * 60 * 1000
         });
+
         await env.CHAT_KV.put(key, JSON.stringify(list));
         ctx.waitUntil(fetch("https://" + "ntfy.sh/worldentry_admin_982", {
           method: "POST",
