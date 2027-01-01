@@ -201,6 +201,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const renderRotatingAds = () => {
     const cvUrl = getToolLink("seafarer", "https://" + "seafarer-cv." + "pages.dev/");
     const cbtUrl = getToolLink("maritime-cbt", "https://" + "maritime-cbt-ai." + "pages.dev/");
+    const svgNs = "http://" + "www.w3.org/2000/svg";
+    const cbtSvgIcon = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="${svgNs}" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0f172a"/><circle cx="50" cy="50" r="36" fill="none" stroke="#f59e0b" stroke-width="5"/><text x="50" y="66" font-size="48" text-anchor="middle" fill="#ffffff">⚓</text></svg>`);
     const ads = [
       {
         bg: "linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%)",
@@ -221,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
         shadow: "rgba(153,27,27,0.25)",
         labelColor: "#fecaca",
         url: cbtUrl,
-        img: cbtUrl + "icon.png",
+        img: cbtSvgIcon,
         title: "Maritime Training & CBT AI",
         desc: "Practice Deck & Engine Exam Questions Anywhere",
         descColor: "#fee2e2",
@@ -240,9 +242,9 @@ document.addEventListener("DOMContentLoaded", () => {
       box.dataset.rotatorActive = "1";
       box.dataset.currentAdKey = adKey;
       box.style.cssText = `background:${ad.bg};color:#ffffff;border:1.5px solid ${ad.border};border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px ${ad.shadow};transition:all 0.35s ease;`;
-      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:5px;">
-          <span style="font-size:0.68rem;font-weight:800;letter-spacing:0.8px;color:${ad.labelColor};text-transform:uppercase;">ADVERTISEMENT • REKLAMA</span>
-          <button type="button" onclick="if(typeof openSponsorModal==='function')openSponsorModal()" style="background:#f59e0b;color:#0f172a;border:none;border-radius:6px;padding:3px 9px;font-size:0.72rem;font-weight:800;cursor:pointer;white-space:nowrap;">📢 Place Your Ad (€49+) →</button>
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:7px;">
+          <span style="font-size:0.7rem;font-weight:800;letter-spacing:0.8px;color:${ad.labelColor};text-transform:uppercase;">AD • REKLAMA</span>
+          <button type="button" onclick="if(typeof openSponsorModal==='function')openSponsorModal()" style="background:#f59e0b;color:#0f172a;border:none;border-radius:8px;padding:6px 12px;font-size:0.82rem;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);">📢 Place Your Ad (€49+) →</button>
         </div>
         <a href="${ad.url}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#ffffff;text-align:left;">
           <img src="${ad.img}" onerror="this.src='/icon-cv.png.jpg'" alt="${ad.title}" style="width:50px;height:50px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.3);">
