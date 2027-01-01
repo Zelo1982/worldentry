@@ -135,7 +135,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const label = (btn.innerText || btn.textContent || "").toLowerCase();
     const id = (btn.id || "").toLowerCase();
 
-    if (id.includes("unlock") || label.includes("unlock") || label.includes("otključaj") || label.includes("otkljucaj")) {
+        if (btn.closest("#sponsorModalBox") || id.includes("unlock") || label.includes("unlock") || label.includes("otključaj") || label.includes("otkljucaj")) {
+
       return;
     }
 
