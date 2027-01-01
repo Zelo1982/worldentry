@@ -286,11 +286,12 @@ document.addEventListener("DOMContentLoaded", () => {
       sel.dataset.visualCardsBuilt = "1";
       sel.style.display = "none";
 
-      const planMeta = [
-        { match: "79", price: "€79", title: "Top of Page (Seen First)", desc: "Shown right at the top when 100% of users open the app (30 days)", badge: "MOST VISIBLE" },
-        { match: "99", price: "€99", title: "Inside Travel Results", desc: "Shown directly between required documents & travel guides (30 days)", badge: "HIGHEST CLICKS" },
+            const planMeta = [
+        { match: "99", price: "€99", title: "Top of Page (Seen First)", desc: "Shown right at the top when 100% of users open the app (30 days)", badge: "MOST VISIBLE" },
+        { match: "79", price: "€79", title: "Inside Travel Results", desc: "Shown directly between required documents & travel guides (30 days)", badge: "HIGHEST CLICKS" },
         { match: "49", price: "€49", title: "Bottom of Page", desc: "Shown below the community chat on every visit (30 days)", badge: "STARTER" }
       ];
+
 
       const wrap = document.createElement("div");
       wrap.style.cssText = "display:flex;flex-direction:column;gap:8px;margin:8px 0 12px 0;text-align:left;";
