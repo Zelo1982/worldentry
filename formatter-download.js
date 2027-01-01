@@ -193,30 +193,69 @@ document.addEventListener("DOMContentLoaded", () => {
   }, true);
 });
 document.addEventListener("DOMContentLoaded", () => {
-  const cvUrl = "https://" + "seafarer-cv." + "pages.dev/";
-  const cbtUrl = "https://" + "maritime-cbt-ai." + "pages.dev/";
-  const enhanceAdBanners = () => {
+  const getToolLink = (keyword, fallback) => {
+    const found = Array.from(document.querySelectorAll("a[href]")).find((a) => a.href.includes(keyword));
+    return found ? found.href : fallback;
+  };
+  let rotateTick = 0;
+  const renderRotatingAds = () => {
+    const cvUrl = getToolLink("seafarer", "https://" + "seafarer-cv." + "pages.dev/");
+    const cbtUrl = getToolLink("maritime-cbt", "https://" + "maritime-cbt-ai." + "pages.dev/");
+    const ads = [
+      {
+        bg: "linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%)",
+        border: "#60a5fa",
+        shadow: "rgba(29,78,216,0.25)",
+        labelColor: "#93c5fd",
+        url: cvUrl,
+        img: "/icon-cv.png.jpg",
+        title: "Seafarer CV AI",
+        desc: "Create a Professional Maritime & Offshore CV in 60 seconds",
+        descColor: "#dbeafe",
+        btnBg: "#f59e0b",
+        btnColor: "#0f172a"
+      },
+      {
+        bg: "linear-gradient(135deg,#450a0a 0%,#991b1b 100%)",
+        border: "#f87171",
+        shadow: "rgba(153,27,27,0.25)",
+        labelColor: "#fecaca",
+        url: cbtUrl,
+        img: cbtUrl + "icon.png",
+        title: "Maritime Training & CBT AI",
+        desc: "Practice Deck & Engine Exam Questions Anywhere",
+        descColor: "#fee2e2",
+        btnBg: "#ffffff",
+        btnColor: "#7f1d1d"
+      }
+    ];
     const boxes = document.querySelectorAll(".sponsor-box");
     boxes.forEach((box, idx) => {
       const txt = box.textContent || "";
       const isDefaultPlaceholder = /Your Ad Could Be Here|Vaš oglas bi mogao biti ovdje|Ovo može biti vaša reklama/i.test(txt);
-      if (!isDefaultPlaceholder || box.dataset.customAdApplied) return;
-      if (idx === 0) {
-        box.dataset.customAdApplied = "1";
-        box.innerHTML = `<div class="sponsor-label">FEATURED • SPONSORED</div>
-          <a href="${cvUrl}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;text-align:left;padding-top:4px;">
-            <img src="/icon-cv.png.jpg" alt="Seafarer CV AI" style="width:46px;height:46px;border-radius:10px;object-fit:cover;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.2);">
-            <div style="flex:1;line-height:1.35;"><strong>Seafarer CV AI</strong><br><span style="font-size:0.86rem;opacity:0.9;">Build a Professional Maritime &amp; Offshore CV in 60s →</span></div>
-          </a>`;
-      } else if (idx === 1) {
-        box.dataset.customAdApplied = "1";
-        box.innerHTML = `<div class="sponsor-label">FEATURED • SPONSORED</div>
-          <a href="${cbtUrl}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;text-align:left;padding-top:4px;">
-            <img src="${cbtUrl}icon.png" onerror="this.src='/icon-cv.png.jpg'" alt="Maritime CBT AI" style="width:46px;height:46px;border-radius:10px;object-fit:cover;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.2);">
-            <div style="flex:1;line-height:1.35;"><strong>Maritime Training &amp; CBT AI</strong><br><span style="font-size:0.86rem;opacity:0.9;">Practice Deck &amp; Engine Knowledge Anywhere →</span></div>
-          </a>`;
-      }
+      if (!isDefaultPlaceholder && box.dataset.rotatorActive !== "1") return;
+      const adKey = String((idx + rotateTick) % ads.length);
+      if (box.dataset.currentAdKey === adKey) return;
+      const ad = ads[(idx + rotateTick) % ads.length];
+      box.dataset.rotatorActive = "1";
+      box.dataset.currentAdKey = adKey;
+      box.style.cssText = `background:${ad.bg};color:#ffffff;border:1.5px solid ${ad.border};border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px ${ad.shadow};transition:all 0.35s ease;`;
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:5px;">
+          <span style="font-size:0.68rem;font-weight:800;letter-spacing:0.8px;color:${ad.labelColor};text-transform:uppercase;">ADVERTISEMENT • REKLAMA</span>
+          <button type="button" onclick="if(typeof openSponsorModal==='function')openSponsorModal()" style="background:#f59e0b;color:#0f172a;border:none;border-radius:6px;padding:3px 9px;font-size:0.72rem;font-weight:800;cursor:pointer;white-space:nowrap;">📢 Place Your Ad (€49+) →</button>
+        </div>
+        <a href="${ad.url}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#ffffff;text-align:left;">
+          <img src="${ad.img}" onerror="this.src='/icon-cv.png.jpg'" alt="${ad.title}" style="width:50px;height:50px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.3);">
+          <div style="flex:1;line-height:1.3;">
+            <strong style="font-size:1rem;display:block;color:#ffffff;">${ad.title}</strong>
+            <span style="font-size:0.82rem;color:${ad.descColor};">${ad.desc}</span>
+          </div>
+          <span style="background:${ad.btnBg};color:${ad.btnColor};font-weight:800;font-size:0.82rem;padding:8px 12px;border-radius:9px;white-space:nowrap;">Open →</span>
+        </a>`;
     });
   };
-  setInterval(enhanceAdBanners, 700);
+  setInterval(renderRotatingAds, 600);
+  setInterval(() => {
+    rotateTick++;
+  }, 6000);
 });
