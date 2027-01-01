@@ -426,24 +426,28 @@ async function loadActiveAds() {
 function openSponsorModal() {
   let modal = document.getElementById("sponsorModalBox");
   if (modal) { modal.style.display = "flex"; return; }
+
+  if (!document.getElementById("wePulseStyle")) {
+    const stTag = document.createElement("style");
+    stTag.id = "wePulseStyle";
+    stTag.textContent = "@keyframes weGlow{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0.55);border-color:#f59e0b;}50%{box-shadow:0 0 14px 3px rgba(16,185,129,0.75);border-color:#10b981;}} .we-promo-pulse{animation:weGlow 1.6s infinite ease-in-out;}";
+    document.head.appendChild(stTag);
+  }
+
   modal = document.createElement("div");
   modal.id = "sponsorModalBox";
-  modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.75);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;";
+  modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.75);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;overflow-y:auto;";
 
   const box = document.createElement("div");
-  box.style.cssText = "background:#fff;max-width:460px;width:100%;border-radius:12px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,0.25);";
+  box.style.cssText = "background:#fff;max-width:460px;width:100%;border-radius:12px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.25);margin:auto;";
   const head = document.createElement("div");
-  head.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;";
+  head.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;";
   head.innerHTML = '<h3 style="margin:0;color:#0f172a;">Sponsored Ad Placement</h3>';
   const closeBtn = document.createElement("button");
   closeBtn.textContent = "✕";
   closeBtn.style.cssText = "border:none;background:none;font-size:1.3rem;cursor:pointer;";
   closeBtn.onclick = () => { modal.style.display = "none"; };
   head.appendChild(closeBtn);
-
-  const info = document.createElement("p");
-  info.style.cssText = "font-size:0.84rem;color:#475569;margin-bottom:10px;line-height:1.45;";
-  info.textContent = "Choose 1, 3, 6 or 12 months on the next screen. Promo codes: 3MONTHS (15% off) | 6MONTHS (25% off) | 1YEAR (35% off)";
 
   const form = document.createElement("form");
   form.style.cssText = "display:flex;flex-direction:column;gap:8px;";
@@ -484,6 +488,57 @@ function openSponsorModal() {
     slotSel.appendChild(opt);
   });
 
+  const durLabel = document.createElement("div");
+  durLabel.style.cssText = "font-size:0.82rem;font-weight:700;color:#0f172a;margin-top:4px;";
+  durLabel.textContent = "🔥 Select Campaign Duration (Save up to 35%):";
+
+  const durGrid = document.createElement("div");
+  durGrid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:7px;";
+
+  const durations = [
+    { months: 1, disc: 0, code: "", label: "1 Month", badge: "Standard" },
+    { months: 3, disc: 0.15, code: "3MONTHS", label: "3 Months", badge: "SAVE 15%" },
+    { months: 6, disc: 0.25, code: "6MONTHS", label: "6 Months", badge: "SAVE 25%" },
+    { months: 12, disc: 0.35, code: "1YEAR", label: "12 Months", badge: "SAVE 35%" }
+  ];
+  let selectedDur = durations[0];
+  const durBtns = [];
+
+  const totalBox = document.createElement("div");
+  totalBox.style.cssText = "background:#f0fdf4;border:1.5px solid #22c55e;border-radius:8px;padding:9px 12px;font-size:0.86rem;color:#14532d;font-weight:700;text-align:center;";
+
+  const updateTotal = () => {
+    const basePrices = { slot1: 99, slot2: 79, slot3: 49 };
+    const base = basePrices[slotSel.value] || 99;
+    const raw = base * selectedDur.months;
+    const finalPrice = (raw * (1 - selectedDur.disc)).toFixed(2);
+    if (selectedDur.disc > 0) {
+      totalBox.innerHTML = `Total: <span style="text-decoration:line-through;color:#64748b;">€${raw}</span> <span style="font-size:1.05rem;color:#059669;">€${finalPrice}</span> (${selectedDur.months} mos • Code <strong>${selectedDur.code}</strong> auto-applied!)`;
+    } else {
+      totalBox.innerHTML = `Total: <span style="font-size:1.05rem;color:#059669;">€${finalPrice}</span> (1 month / 30 days)`;
+    }
+  };
+
+  durations.forEach((d) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.style.cssText = "padding:8px 6px;border-radius:9px;border:2px solid #cbd5e1;background:#f8fafc;cursor:pointer;text-align:center;font-weight:700;font-size:0.82rem;color:#0f172a;";
+    if (d.disc > 0) b.classList.add("we-promo-pulse");
+    b.innerHTML = `${d.label}<br><span style="display:inline-block;margin-top:2px;padding:1px 6px;border-radius:5px;font-size:0.7rem;background:${d.disc > 0 ? "#fef3c7" : "#e2e8f0"};color:${d.disc > 0 ? "#b45309" : "#475569"};">${d.badge}</span>`;
+    b.onclick = () => {
+      selectedDur = d;
+      durBtns.forEach((btn) => { btn.style.background = "#f8fafc"; btn.style.borderColor = "#cbd5e1"; });
+      b.style.background = "#ecfdf5";
+      b.style.borderColor = "#059669";
+      updateTotal();
+    };
+    durBtns.push(b);
+    durGrid.appendChild(b);
+  });
+
+  slotSel.addEventListener("change", updateTotal);
+  durBtns[0].click();
+
   const payBtn = document.createElement("button");
   payBtn.type = "submit";
   payBtn.className = "btn-unlock";
@@ -502,19 +557,23 @@ function openSponsorModal() {
 
   form.onsubmit = async (ev) => {
     ev.preventDefault();
-    const pendingAd = { text: textInp.value.trim(), url: urlInp.value.trim(), slot: slotSel.value };
+    const pendingAd = { text: textInp.value.trim(), url: urlInp.value.trim(), slot: slotSel.value, months: selectedDur.months };
     localStorage.setItem("we_pending_ad", JSON.stringify(pendingAd));
     const adLinks = {
       slot1: "https://buy.stripe" + ".com/fZucN5elubScaim6PR7wA04",
       slot2: "https://buy.stripe" + ".com/eVqdR96T24pK9ei3DF7wA06",
       slot3: "https://buy.stripe" + ".com/28EfZh2CM3lG6267TV7wA05"
     };
-    const chosenLink = adLinks[slotSel.value] || STRIPE_AD_LINK;
+    let chosenLink = adLinks[slotSel.value] || STRIPE_AD_LINK;
+    if (selectedDur.code) {
+      chosenLink += "?prefilled_promo_code=" + encodeURIComponent(selectedDur.code);
+    }
     window.location.href = chosenLink;
   };
 
-  [brandInp, urlInp, aiBtn, textInp, slotSel, payBtn].forEach((el) => form.appendChild(el));
-  box.append(head, info, form);
+  [brandInp, urlInp, aiBtn, textInp, slotSel, durLabel, durGrid, totalBox, payBtn].forEach((el) => form.appendChild(el));
+  box.append(head, form);
   modal.appendChild(box);
   document.body.appendChild(modal);
 }
+
