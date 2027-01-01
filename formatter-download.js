@@ -193,7 +193,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }, true);
 });
 document.addEventListener("DOMContentLoaded", () => {
-  const cvUrl = "https://" + "seafarer-cv-ai." + "pages.dev/";
+  const cvUrl = "https://" + "seafarer-cv." + "pages.dev/";
   const cbtUrl = "https://" + "maritime-cbt-ai." + "pages.dev/";
   const enhanceAdBanners = () => {
     const boxes = document.querySelectorAll(".sponsor-box");
