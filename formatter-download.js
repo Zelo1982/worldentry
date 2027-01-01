@@ -244,7 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
       box.style.cssText = `background:${ad.bg};color:#ffffff;border:1.5px solid ${ad.border};border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px ${ad.shadow};transition:all 0.35s ease;`;
       box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:7px;">
           <span style="font-size:0.7rem;font-weight:800;letter-spacing:0.8px;color:${ad.labelColor};text-transform:uppercase;">AD • REKLAMA</span>
-          <button type="button" onclick="if(typeof openSponsorModal==='function')openSponsorModal()" style="background:#f59e0b;color:#0f172a;border:none;border-radius:8px;padding:6px 12px;font-size:0.82rem;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);">📢 Place Your Ad (€49+) →</button>
+          <button type="button" onclick="if(typeof openSponsorModal==='function')openSponsorModal()" style="background:#f59e0b;color:#0f172a;border:none;border-radius:8px;padding:6px 12px;font-size:0.82rem;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);">📢 Advertise Your Business →</button>
         </div>
         <a href="${ad.url}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#ffffff;text-align:left;">
           <img src="${ad.img}" onerror="this.src='/icon-cv.png.jpg'" alt="${ad.title}" style="width:50px;height:50px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.3);">
@@ -257,14 +257,48 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.querySelectorAll("select").forEach((sel) => {
-      if (sel.dataset.sortedByPrice === "1") return;
+      if (sel.dataset.visualCardsBuilt === "1") return;
       const opts = Array.from(sel.options);
-      const opt49 = opts.find((o) => o.text.includes("49"));
-      if (opt49 && opts.some((o) => o.text.includes("79"))) {
-        sel.insertBefore(opt49, sel.firstChild);
-        sel.value = opt49.value;
-        sel.dataset.sortedByPrice = "1";
-      }
+      if (!opts.some((o) => o.text.includes("79")) || !opts.some((o) => o.text.includes("49"))) return;
+      sel.dataset.visualCardsBuilt = "1";
+      sel.style.display = "none";
+
+      const planMeta = [
+        { match: "79", price: "€79", title: "Top of Page (Seen First)", desc: "Shown right at the top when 100% of users open the app (30 days)", badge: "MOST VISIBLE" },
+        { match: "99", price: "€99", title: "Inside Travel Results", desc: "Shown directly between required documents & travel guides (30 days)", badge: "HIGHEST CLICKS" },
+        { match: "49", price: "€49", title: "Bottom of Page", desc: "Shown below the community chat on every visit (30 days)", badge: "STARTER" }
+      ];
+
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "display:flex;flex-direction:column;gap:8px;margin:8px 0 12px 0;text-align:left;";
+
+      const cards = [];
+      planMeta.forEach((meta) => {
+        const opt = opts.find((o) => o.text.includes(meta.match));
+        if (!opt) return;
+        const card = document.createElement("div");
+        card.style.cssText = "border:2px solid #cbd5e1;border-radius:10px;padding:10px 12px;cursor:pointer;background:#f8fafc;transition:all 0.2s;";
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <strong style="font-size:0.92rem;color:#0f172a;">${meta.title} <span style="font-size:0.65rem;background:#e2e8f0;color:#334155;padding:2px 6px;border-radius:4px;margin-left:4px;">${meta.badge}</span></strong>
+            <span style="font-weight:800;font-size:1rem;color:#059669;">${meta.price}</span>
+          </div>
+          <div style="font-size:0.78rem;color:#475569;line-height:1.3;">${meta.desc}</div>`;
+        card.onclick = () => {
+          sel.value = opt.value;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+          cards.forEach((c) => {
+            c.style.borderColor = "#cbd5e1";
+            c.style.background = "#f8fafc";
+          });
+          card.style.borderColor = "#059669";
+          card.style.background = "#ecfdf5";
+        };
+        cards.push(card);
+        wrap.appendChild(card);
+      });
+
+      sel.parentNode.insertBefore(wrap, sel);
+      if (cards[0]) cards[0].click();
     });
   };
   setInterval(renderRotatingAds, 600);
@@ -272,4 +306,3 @@ document.addEventListener("DOMContentLoaded", () => {
     rotateTick++;
   }, 6000);
 });
-
