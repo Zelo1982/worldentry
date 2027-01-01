@@ -254,6 +254,29 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <span style="background:${ad.btnBg};color:${ad.btnColor};font-weight:800;font-size:0.82rem;padding:8px 12px;border-radius:9px;white-space:nowrap;">Open →</span>
         </a>`;
+
+      const nextEl = box.nextElementSibling;
+      if (!nextEl || !nextEl.classList.contains("travel-essentials-card")) {
+        const airaloUrl = "https://" + "www.airalo." + "com/";
+        const holaflyUrl = "https://" + "esim.holafly." + "com/";
+        const vintricaUrl = "https://" + "www.vintrica." + "com/";
+        const etollsUrl = "https://" + "www.etolls." + "eu/";
+        const card = document.createElement("div");
+        card.className = "travel-essentials-card";
+        card.style.cssText = "margin:12px 0;padding:13px 14px;border-radius:14px;background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%);border:1.5px solid #38bdf8;text-align:left;box-shadow:0 4px 12px rgba(2,132,199,0.1);";
+        card.innerHTML = `<div style="font-weight:800;font-size:0.95rem;color:#0369a1;margin-bottom:4px;">📶 Global eSIM &amp; 🛣️ Highway Vignettes</div>
+          <div style="font-size:0.79rem;color:#0c4a6e;margin-bottom:9px;">Get instant mobile internet abroad or buy your official digital road vignette online:</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;">
+            <a href="${airaloUrl}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#0284c7;color:#ffffff;font-weight:700;font-size:0.8rem;padding:9px 6px;border-radius:9px;text-decoration:none;">📶 Global eSIM (Airalo)</a>
+            <a href="${holaflyUrl}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#0f172a;color:#ffffff;font-weight:700;font-size:0.8rem;padding:9px 6px;border-radius:9px;text-decoration:none;">🌐 Unlimited eSIM (Holafly)</a>
+            <a href="${vintricaUrl}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#059669;color:#ffffff;font-weight:700;font-size:0.8rem;padding:9px 6px;border-radius:9px;text-decoration:none;">🛣️ EU E-Vignettes (Vintrica)</a>
+            <a href="${etollsUrl}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#d97706;color:#ffffff;font-weight:700;font-size:0.8rem;padding:9px 6px;border-radius:9px;text-decoration:none;">🚛 Road Tolls &amp; Vignettes</a>
+          </div>
+          <div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:7px 9px;font-size:0.76rem;color:#78350f;line-height:1.35;">
+            <strong>🇭🇷 Croatia Toll Alert (2027):</strong> No paper/time vignette. From <strong>1 March 2027</strong>, toll booths are replaced by barrier-free electronic tolling (<strong>Crolibertas</strong>) — cars (&le;3.5t) must register license plate + payment or use ENC; trucks (&gt;3.5t) require ENC. Unregistered driving carries a €120+ fine.
+          </div>`;
+        box.parentNode.insertBefore(card, box.nextSibling);
+      }
     });
 
     document.querySelectorAll("select").forEach((sel) => {
@@ -300,32 +323,11 @@ document.addEventListener("DOMContentLoaded", () => {
       sel.parentNode.insertBefore(wrap, sel);
       if (cards[0]) cards[0].click();
     });
-
-    const resultBox = document.getElementById("resultOutput") || document.querySelector(".result-card, #guideContent, #outputSection");
-    if (resultBox && resultBox.innerHTML.trim().length > 120 && !document.getElementById("travelEssentialsBox")) {
-      const airaloUrl = "https://" + "www.airalo." + "com/";
-      const holaflyUrl = "https://" + "esim.holafly." + "com/";
-      const vintricaUrl = "https://" + "www.vintrica." + "com/";
-      const etollsUrl = "https://" + "www.etolls." + "eu/";
-      const box = document.createElement("div");
-      box.id = "travelEssentialsBox";
-      box.style.cssText = "margin:16px 0;padding:14px;border-radius:14px;background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%);border:1.5px solid #7dd3fc;text-align:left;";
-      box.innerHTML = `<div style="font-weight:800;font-size:0.95rem;color:#0369a1;margin-bottom:4px;">📶 Travel eSIM &amp; 🛣️ Highway Vignettes</div>
-        <div style="font-size:0.8rem;color:#0c4a6e;margin-bottom:10px;">Avoid roaming fees abroad or buy your official digital road vignette before crossing the border:</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-          <a href="${airaloUrl}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#0284c7;color:#ffffff;font-weight:700;font-size:0.82rem;padding:9px 8px;border-radius:9px;text-decoration:none;">📶 Buy Global eSIM (Airalo)</a>
-          <a href="${holaflyUrl}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#0f172a;color:#ffffff;font-weight:700;font-size:0.82rem;padding:9px 8px;border-radius:9px;text-decoration:none;">🌐 Unlimited eSIM (Holafly)</a>
-          <a href="${vintricaUrl}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#059669;color:#ffffff;font-weight:700;font-size:0.82rem;padding:9px 8px;border-radius:9px;text-decoration:none;">🛣️ EU E-Vignettes (Vintrica)</a>
-          <a href="${etollsUrl}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#d97706;color:#ffffff;font-weight:700;font-size:0.82rem;padding:9px 8px;border-radius:9px;text-decoration:none;">🚛 Road Tolls &amp; Vignettes</a>
-        </div>
-        <div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:9px;padding:8px 10px;font-size:0.78rem;color:#78350f;line-height:1.35;">
-          <strong>🇭🇷 Croatia Motorway Alert (2027):</strong> Croatia has no classic time-based vignette. From <strong>1 March 2027</strong>, toll booths are replaced by barrier-free electronic tolling (<strong>Crolibertas</strong>) — cars (&le;3.5t) must register their license plate + payment method or use ENC, while trucks (&gt;3.5t) require ENC. Driving unregistered carries a €120+ penalty.
-        </div>`;
-      resultBox.appendChild(box);
-    }
   };
   setInterval(renderRotatingAds, 600);
   setInterval(() => {
     rotateTick++;
   }, 6000);
 });
+
+      
