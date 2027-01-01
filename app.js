@@ -406,6 +406,54 @@ function downloadCleanPdf() {
   win.print();
 }
 
+function openVideoAdModal() {
+  let vm = document.getElementById("weVideoModalBox");
+  if (vm) { vm.style.display = "flex"; return; }
+  vm = document.createElement("div");
+  vm.id = "weVideoModalBox";
+  vm.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.8);display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;";
+  const box = document.createElement("div");
+  box.style.cssText = "background:#fff;max-width:440px;width:100%;border-radius:14px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,0.3);";
+  box.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+    '<h3 style="margin:0;color:#0f172a;">🎬 VIP Video Ad — €149 / 30 Days</h3>' +
+    '<button type="button" id="weCloseVidModal" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>' +
+    '</div>' +
+    '<form id="weVidAdForm" style="display:flex;flex-direction:column;gap:9px;">' +
+    '<input id="weVidBrand" required placeholder="Company / Brand Name (e.g. Revolut, A1, Erste)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
+    '<input id="weVidUrl" type="url" required placeholder="Destination Website Link (https://...)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
+    '<input id="weVidMedia" type="url" placeholder="MP4 Video or Logo URL (Optional)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
+    '<div style="font-size:0.75rem;color:#475569;margin-top:-4px;">Or send your MP4 video file to <strong>zelo.oggy@gmail.com</strong> after payment for priority setup.</div>' +
+    '<input id="weVidText" required maxlength="150" placeholder="Short Video Headline (max 150 chars)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
+    '<select id="weVidDur" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;">' +
+    '<option value="1|">1 Month — €149.00</option>' +
+    '<option value="3|3MONTHS">3 Months — €379.95 (15% OFF • Code 3MONTHS)</option>' +
+    '<option value="6|6MONTHS">6 Months — €670.50 (25% OFF • Code 6MONTHS)</option>' +
+    '<option value="12|1YEAR">12 Months — €1,162.20 (35% OFF • Code 1YEAR)</option>' +
+    '</select>' +
+    '<button type="submit" class="btn-unlock" style="margin-top:4px;">Continue to Video Checkout (€149/mo) →</button>' +
+    '</form>';
+  vm.appendChild(box);
+  document.body.appendChild(vm);
+  document.getElementById("weCloseVidModal").onclick = () => { vm.style.display = "none"; };
+  document.getElementById("weVidAdForm").onsubmit = (ev) => {
+    ev.preventDefault();
+    const parts = document.getElementById("weVidDur").value.split("|");
+    const months = Number(parts[0]) || 1;
+    const code = parts[1] || "";
+    localStorage.setItem("we_pending_ad", JSON.stringify({
+      slot: "video",
+      text: document.getElementById("weVidText").value.trim(),
+      url: document.getElementById("weVidUrl").value.trim(),
+      logo: document.getElementById("weVidMedia").value.trim(),
+      months: months
+    }));
+    let link = "https://buy.stripe" + ".com/fZu4gzb9if4oeyCfmn7wA08";
+    if (code) link += "?prefilled_promo_code=" + encodeURIComponent(code);
+    window.location.href = link;
+  };
+}
+
 function startDemoVideoBanner() {
   const boxes = document.querySelectorAll(".sponsor-box");
   if (!boxes[0] || document.getElementById("weVipVideoBox")) return;
@@ -416,9 +464,9 @@ function startDemoVideoBanner() {
   vipBox.innerHTML =
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">' +
     '<span style="font-size:0.68rem;font-weight:800;letter-spacing:0.8px;color:#38bdf8;">🎬 VIP VIDEO AD SLOT — €149 / 30 DAYS</span>' +
-    '<button type="button" onclick="openSponsorModal(\'video\')" style="background:#f59e0b;color:#0f172a;border:none;border-radius:6px;padding:4px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">Reserve Video Ad →</button>' +
+    '<button type="button" onclick="openVideoAdModal()" style="background:#f59e0b;color:#0f172a;border:none;border-radius:6px;padding:4px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">Reserve Video Ad →</button>' +
     '</div>' +
-    '<div id="weVipVideoBody" onclick="openSponsorModal(\'video\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;">' +
+    '<div id="weVipVideoBody" onclick="openVideoAdModal()" style="display:flex;align-items:center;gap:10px;cursor:pointer;">' +
     '<canvas id="weDemoVidCanvas" width="128" height="62" style="border-radius:8px;border:1.5px solid #f59e0b;flex-shrink:0;"></canvas>' +
     '<div style="flex:1;text-align:left;line-height:1.3;">' +
     '<strong style="font-size:0.9rem;color:#fff;display:block;">Your Brand Video Ad Here</strong>' +
@@ -438,19 +486,16 @@ function startDemoVideoBanner() {
   let frame = 0;
   setInterval(() => {
     frame++;
-    const idx = Math.floor(frame / 45) % slides.length;
+    const idx = Math.floor(frame / 40) % slides.length;
     const s = slides[idx];
-    const progress = (frame % 45) / 45;
+    const progress = (frame % 40) / 40;
     const g = ctx.createLinearGradient(0, 0, 128, 62);
     g.addColorStop(0, s.c1);
     g.addColorStop(1, s.c2);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 62);
-
-    const sweepX = -30 + progress * 190;
-    ctx.fillStyle = "rgba(255,255,255,0.14)";
-    ctx.fillRect(sweepX, 0, 22, 62);
-
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.fillRect(-30 + progress * 190, 0, 22, 62);
     ctx.fillStyle = "#f59e0b";
     ctx.beginPath();
     ctx.arc(20, 31, 11 + Math.sin(frame * 0.25) * 2, 0, Math.PI * 2);
@@ -459,21 +504,20 @@ function startDemoVideoBanner() {
     ctx.beginPath();
     ctx.moveTo(17, 25); ctx.lineTo(26, 31); ctx.lineTo(17, 37); ctx.closePath();
     ctx.fill();
-
-    const offsetX = progress < 0.2 ? (1 - progress / 0.2) * 18 : 0;
+    const ox = progress < 0.2 ? (1 - progress / 0.2) * 18 : 0;
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 10px sans-serif";
-    ctx.fillText(s.top, 37 + offsetX, 27);
+    ctx.fillText(s.top, 37 + ox, 27);
     ctx.fillStyle = "#fde047";
     ctx.font = "bold 9px sans-serif";
-    ctx.fillText(s.bot, 37 + offsetX, 41);
-
+    ctx.fillText(s.bot, 37 + ox, 41);
     ctx.fillStyle = "rgba(255,255,255,0.25)";
     ctx.fillRect(0, 58, 128, 4);
     ctx.fillStyle = "#f59e0b";
     ctx.fillRect(0, 58, 128 * progress, 4);
   }, 45);
 }
+
 
 async function loadActiveAds() {
   startDemoVideoBanner();
@@ -688,6 +732,7 @@ function openSponsorModal(defaultSlot) {
 }
 loadActiveAds();
 window.openSponsorModal = openSponsorModal;
+window.openVideoAdModal = openVideoAdModal;
 
 
   
