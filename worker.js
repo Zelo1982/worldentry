@@ -43,18 +43,23 @@ export default {
     }
 
 
-        if (url.pathname === "/ads" && request.method === "GET") {
+            if (url.pathname === "/ads" && request.method === "GET") {
+      const DEFAULTS = {
+        ad_slot1: "🚢 Seafarer CV AI — Build a Professional Maritime & Offshore CV in 60s: https://" + "seafarer-cv-ai." + "pages.dev/",
+        ad_slot2: "⚓ Maritime Training AI — Practice Deck & Engine Knowledge Anywhere: https://" + "maritime-cbt-ai." + "pages.dev/",
+        ad_slot3: "📢 Feature your Crewing Agency, Logistics or Travel Brand here (from €49 / 30 days)"
+      };
       const pickActive = async (slotKey) => {
-        if (!env.CHAT_KV) return null;
+        if (!env.CHAT_KV) return DEFAULTS[slotKey] || null;
         const raw = await env.CHAT_KV.get(slotKey);
-        if (!raw) return null;
+        if (!raw) return DEFAULTS[slotKey] || null;
         try {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
             const active = parsed.filter((ad) => !ad.expires || Date.now() < ad.expires);
-            if (!active.length) return null;
+            if (!active.length) return DEFAULTS[slotKey] || null;
             const chosen = active[Math.floor(Math.random() * active.length)];
-            return chosen.text || null;
+            return chosen.text || DEFAULTS[slotKey] || null;
           }
           return raw;
         } catch (e) {
