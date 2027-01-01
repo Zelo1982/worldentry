@@ -539,12 +539,41 @@ function startDemoVideoBanner() {
 
 async function loadActiveAds() {
   startDemoVideoBanner();
-  const affBox = document.getElementById("affiliateQuickBar") || document.querySelector(".affiliate-bar");
+
+  if (!document.getElementById("weBottomNavBar")) {
+    document.body.style.paddingBottom = "56px";
+    const bBar = document.createElement("div");
+    bBar.id = "weBottomNavBar";
+    bBar.style.cssText = "position:fixed;bottom:0;left:0;right:0;z-index:9600;background:rgba(15,23,42,0.97);backdrop-filter:blur(8px);border-top:2px solid #38bdf8;padding:8px 10px;display:flex;justify-content:space-around;align-items:center;gap:6px;box-shadow:0 -4px 16px rgba(0,0,0,0.3);";
+    bBar.innerHTML =
+      '<button type="button" onclick="const el=document.getElementById(\'affiliateQuickBar\')||document.querySelector(\'.affiliate-bar\');if(el)el.scrollIntoView({behavior:\'smooth\'});" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:8px 6px;font-size:0.78rem;font-weight:800;cursor:pointer;">📶 eSIM</button>' +
+      '<button type="button" onclick="const el=document.getElementById(\'affiliateQuickBar\')||document.querySelector(\'.affiliate-bar\');if(el)el.scrollIntoView({behavior:\'smooth\'});" style="flex:1;background:#059669;color:#fff;border:none;border-radius:8px;padding:8px 6px;font-size:0.78rem;font-weight:800;cursor:pointer;">🛣️ Vignettes</button>' +
+      '<button type="button" onclick="const ch=document.getElementById(\'chatSection\')||document.getElementById(\'liveChatBox\')||document.querySelector(\'[id*=chat]\');if(ch)ch.scrollIntoView({behavior:\'smooth\'});" style="flex:1;background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:8px 6px;font-size:0.78rem;font-weight:700;cursor:pointer;">💬 Live Chat</button>';
+    document.body.appendChild(bBar);
+  }
+
   const formEl = document.getElementById("travelForm");
-  if (affBox && formEl && formEl.parentNode) {
-    formEl.parentNode.insertBefore(affBox, formEl);
+  if (formEl && !document.getElementById("weFormHeaderBox")) {
+    formEl.style.cssText = "background:#ffffff;border:2px solid #0284c7;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(2,132,199,0.12);";
+    const hdr = document.createElement("div");
+    hdr.id = "weFormHeaderBox";
+    hdr.style.cssText = "background:linear-gradient(135deg,#0f172a,#0369a1);color:#fff;border-radius:12px;padding:14px;margin-bottom:14px;text-align:left;";
+    hdr.innerHTML =
+      '<div style="font-size:1.05rem;font-weight:800;margin-bottom:8px;">🛂 How It Works — Instant Border &amp; Visa Check</div>' +
+      '<div style="font-size:0.82rem;color:#e0f2fe;line-height:1.45;display:flex;flex-direction:column;gap:5px;">' +
+      '<div><strong>1. Enter your trip:</strong> Pick your passport, departure, destination &amp; purpose below.</div>' +
+      '<div><strong>2. Get exact rules:</strong> See required visas, official e-forms, port/transit rules &amp; customs limits.</div>' +
+      '<div><strong>3. Save offline:</strong> Download or print your checklist in 16 languages <span style="background:#f59e0b;color:#0f172a;font-weight:800;padding:1px 6px;border-radius:5px;font-size:0.74rem;">1st Guide Free</span></div>' +
+      '</div>';
+    formEl.insertBefore(hdr, formEl.firstChild);
+
+    const affBox = document.getElementById("affiliateQuickBar") || document.querySelector(".affiliate-bar");
+    if (affBox && formEl.parentNode) {
+      formEl.parentNode.insertBefore(formEl, affBox);
+    }
   }
   try {
+
     const res = await fetch(WORKER_URL + "/ads");
     if (!res.ok) return;
     const ads = await res.json();
