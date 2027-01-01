@@ -255,9 +255,21 @@ document.addEventListener("DOMContentLoaded", () => {
           <span style="background:${ad.btnBg};color:${ad.btnColor};font-weight:800;font-size:0.82rem;padding:8px 12px;border-radius:9px;white-space:nowrap;">Open →</span>
         </a>`;
     });
+
+    document.querySelectorAll("select").forEach((sel) => {
+      if (sel.dataset.sortedByPrice === "1") return;
+      const opts = Array.from(sel.options);
+      const opt49 = opts.find((o) => o.text.includes("49"));
+      if (opt49 && opts.some((o) => o.text.includes("79"))) {
+        sel.insertBefore(opt49, sel.firstChild);
+        sel.value = opt49.value;
+        sel.dataset.sortedByPrice = "1";
+      }
+    });
   };
   setInterval(renderRotatingAds, 600);
   setInterval(() => {
     rotateTick++;
   }, 6000);
 });
+
