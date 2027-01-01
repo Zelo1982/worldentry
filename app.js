@@ -408,19 +408,24 @@ function downloadCleanPdf() {
 
 function startDemoVideoBanner() {
   const boxes = document.querySelectorAll(".sponsor-box");
-  if (!boxes[0] || boxes[0].dataset.hasLiveAd === "1" || document.getElementById("weDemoVidCanvas")) return;
-  boxes[0].style.cssText = "background:#0f172a;color:#fff;border:2px solid #38bdf8;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(14,165,233,0.22);";
-  boxes[0].innerHTML =
+  if (!boxes[0] || document.getElementById("weVipVideoBox")) return;
+
+  const vipBox = document.createElement("div");
+  vipBox.id = "weVipVideoBox";
+  vipBox.style.cssText = "background:#0f172a;color:#fff;border:2px solid #38bdf8;border-radius:14px;padding:10px 12px;margin-bottom:10px;box-shadow:0 6px 20px rgba(14,165,233,0.22);";
+  vipBox.innerHTML =
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">' +
     '<span style="font-size:0.68rem;font-weight:800;letter-spacing:0.8px;color:#38bdf8;">🎬 VIP VIDEO AD SLOT — €149 / 30 DAYS</span>' +
     '<button type="button" onclick="openSponsorModal(\'video\')" style="background:#f59e0b;color:#0f172a;border:none;border-radius:6px;padding:4px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">Book Video Ad →</button>' +
     '</div>' +
-    '<div onclick="openSponsorModal(\'video\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;">' +
+    '<div id="weVipVideoBody" onclick="openSponsorModal(\'video\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;">' +
     '<canvas id="weDemoVidCanvas" width="110" height="54" style="border-radius:8px;border:1px solid #38bdf8;flex-shrink:0;"></canvas>' +
     '<div style="flex:1;text-align:left;line-height:1.3;">' +
     '<strong style="font-size:0.9rem;color:#fff;display:block;">Your Brand Video Ad Here</strong>' +
     '<span style="font-size:0.76rem;color:#cbd5e1;">Auto-play MP4 banner for travelers, seafarers & nomads</span>' +
     '</div></div>';
+
+  boxes[0].parentNode.insertBefore(vipBox, boxes[0]);
 
   const cv = document.getElementById("weDemoVidCanvas");
   if (!cv) return;
@@ -460,25 +465,32 @@ function startDemoVideoBanner() {
 
 async function loadActiveAds() {
   startDemoVideoBanner();
+  const affBox = document.getElementById("affiliateQuickBar") || document.querySelector(".affiliate-bar");
+  const formEl = document.getElementById("travelForm");
+  if (affBox && formEl && formEl.parentNode) {
+    formEl.parentNode.insertBefore(affBox, formEl);
+  }
   try {
     const res = await fetch(WORKER_URL + "/ads");
     if (!res.ok) return;
     const ads = await res.json();
+    if (ads.video && ads.video.text) {
+      const vb = document.getElementById("weVipVideoBody");
+      const mediaUrl = (ads.video.logo || "").trim();
+      const vidTag = /\.(mp4|webm|ogg)(\?|$)/i.test(mediaUrl)
+        ? '<video src="' + escapeHtml(mediaUrl) + '" autoplay loop muted playsinline style="width:110px;height:56px;border-radius:8px;object-fit:cover;background:#000;flex-shrink:0;border:1px solid #38bdf8;"></video>'
+        : (mediaUrl.startsWith("http") ? '<img src="' + escapeHtml(mediaUrl) + '" style="width:52px;height:52px;border-radius:10px;object-fit:contain;background:#fff;padding:4px;">' : '');
+      if (vb) {
+        vb.outerHTML = '<a href="' + escapeHtml(ads.video.url) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;text-align:left;">' + vidTag + '<div style="flex:1;"><strong style="font-size:0.95rem;color:#fff;">' + escapeHtml(ads.video.text) + '</strong></div><span style="background:#f59e0b;color:#0f172a;font-weight:800;font-size:0.8rem;padding:7px 11px;border-radius:8px;">Open →</span></a>';
+      }
+    }
     const boxes = document.querySelectorAll(".sponsor-box");
-    const slotMap = { video: 0, slot1: 0, slot2: 1, slot3: 2 };
-    ["slot3", "slot2", "slot1", "video"].forEach((key) => {
-      const idx = slotMap[key];
+    ["slot1", "slot2", "slot3"].forEach((key, idx) => {
       if (ads[key] && ads[key].text && boxes[idx]) {
-        boxes[idx].dataset.hasLiveAd = "1";
         const mediaUrl = (ads[key].logo || "").trim();
-        let mediaHtml = "";
-        if (mediaUrl.startsWith("http")) {
-          if (/\.(mp4|webm|ogg)(\?|$)/i.test(mediaUrl)) {
-            mediaHtml = '<video src="' + escapeHtml(mediaUrl) + '" autoplay loop muted playsinline style="width:88px;height:52px;border-radius:8px;object-fit:cover;background:#000;flex-shrink:0;border:1px solid #38bdf8;"></video>';
-          } else {
-            mediaHtml = '<img src="' + escapeHtml(mediaUrl) + '" alt="Sponsor" style="width:48px;height:48px;border-radius:10px;object-fit:contain;background:#fff;padding:4px;flex-shrink:0;border:1px solid #e2e8f0;">';
-          }
-        }
+        const mediaHtml = mediaUrl.startsWith("http")
+          ? '<img src="' + escapeHtml(mediaUrl) + '" alt="Sponsor" style="width:48px;height:48px;border-radius:10px;object-fit:contain;background:#fff;padding:4px;flex-shrink:0;border:1px solid #e2e8f0;">'
+          : '';
         boxes[idx].style.cssText = "background:#0f172a;color:#fff;border:1.5px solid #38bdf8;border-radius:14px;padding:12px 14px;";
         boxes[idx].innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:6px;">' +
@@ -494,6 +506,7 @@ async function loadActiveAds() {
     });
   } catch (e) {}
 }
+
 function openSponsorModal(defaultSlot) {
   let modal = document.getElementById("sponsorModalBox");
   if (modal) {
@@ -661,6 +674,7 @@ function openSponsorModal(defaultSlot) {
   modal.appendChild(box);
   document.body.appendChild(modal);
 }
+loadActiveAds();
 
 
   
