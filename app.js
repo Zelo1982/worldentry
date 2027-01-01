@@ -407,56 +407,70 @@ function downloadCleanPdf() {
 }
 
 function openVideoAdModal() {
-  let vm = document.getElementById("weVideoModalBox");
-  if (vm) { vm.style.display = "flex"; return; }
-  vm = document.createElement("div");
+  const old = document.getElementById("weVideoModalBox");
+  if (old) old.remove();
+
+  const vm = document.createElement("div");
   vm.id = "weVideoModalBox";
-  vm.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.8);display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;";
+  vm.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.82);display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px;";
+
   const box = document.createElement("div");
-  box.style.cssText = "background:#fff;max-width:440px;width:100%;border-radius:14px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,0.3);";
+  box.style.cssText = "background:#fff;max-width:440px;width:100%;border-radius:14px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,0.3);display:flex;flex-direction:column;gap:9px;";
+
   box.innerHTML =
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;">' +
     '<h3 style="margin:0;color:#0f172a;">🎬 VIP Video Ad — €149 / 30 Days</h3>' +
     '<button type="button" id="weCloseVidModal" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>' +
     '</div>' +
-        '<div id="weVidAdForm" style="display:flex;flex-direction:column;gap:9px;">' +
-    '<input id="weVidBrand" required placeholder="Company / Brand Name (e.g. Revolut, A1, Erste)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
-    '<input id="weVidUrl" type="url" required placeholder="Destination Website Link (https://...)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
+    '<input id="weVidBrand" placeholder="Company / Brand Name (e.g. Revolut, A1, Erste)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
+    '<input id="weVidUrl" type="url" placeholder="Destination Website Link (https://...)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
     '<input id="weVidMedia" type="url" placeholder="MP4 Video or Logo URL (Optional)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
-    '<div style="font-size:0.75rem;color:#475569;margin-top:-4px;">Or send your MP4 video file to <strong>zelo.oggy@gmail.com</strong> after payment for priority setup.</div>' +
-    '<input id="weVidText" required maxlength="150" placeholder="Short Video Headline (max 150 chars)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
-    '<select id="weVidDur" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;">' +
-    '<option value="1|">1 Month — €149.00</option>' +
-    '<option value="3|3MONTHS">3 Months — €379.95 (15% OFF • Code 3MONTHS)</option>' +
-    '<option value="6|6MONTHS">6 Months — €670.50 (25% OFF • Code 6MONTHS)</option>' +
-    '<option value="12|1YEAR">12 Months — €1,162.20 (35% OFF • Code 1YEAR)</option>' +
-    '</select>' +
-    '<button type="button" id="weVidSubmitBtn" style="margin-top:4px;padding:12px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:800;font-size:0.95rem;cursor:pointer;">Continue to Video Checkout (€149/mo) →</button>' +
-    '</div>';
+    '<div style="font-size:0.75rem;color:#475569;margin-top:-4px;">Or email your MP4 video to <strong>zelo.oggy@gmail.com</strong> after checkout.</div>' +
+    '<input id="weVidText" maxlength="150" placeholder="Short Video Headline (max 150 chars)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">' +
+    '<div style="font-size:0.82rem;font-weight:700;color:#0f172a;margin-top:2px;">Select Duration (Up to 35% OFF):</div>' +
+    '<div id="weVidDurGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">' +
+    '<button type="button" data-m="1" data-c="" data-p="€149.00" class="we-vdur" style="padding:8px;border:2px solid #059669;background:#ecfdf5;border-radius:8px;font-weight:700;cursor:pointer;">1 Month<br><span style="font-size:0.78rem;color:#059669;">€149.00</span></button>' +
+    '<button type="button" data-m="3" data-c="3MONTHS" data-p="€379.95 (15% OFF)" class="we-vdur" style="padding:8px;border:2px solid #cbd5e1;background:#f8fafc;border-radius:8px;font-weight:700;cursor:pointer;">3 Months<br><span style="font-size:0.75rem;color:#b45309;">€379.95 • 15% OFF</span></button>' +
+    '<button type="button" data-m="6" data-c="6MONTHS" data-p="€670.50 (25% OFF)" class="we-vdur" style="padding:8px;border:2px solid #cbd5e1;background:#f8fafc;border-radius:8px;font-weight:700;cursor:pointer;">6 Months<br><span style="font-size:0.75rem;color:#b45309;">€670.50 • 25% OFF</span></button>' +
+    '<button type="button" data-m="12" data-c="1YEAR" data-p="€1,162.20 (35% OFF)" class="we-vdur" style="padding:8px;border:2px solid #cbd5e1;background:#f8fafc;border-radius:8px;font-weight:700;cursor:pointer;">12 Months<br><span style="font-size:0.75rem;color:#b45309;">€1,162.20 • 35% OFF</span></button>' +
+    '</div>' +
+    '<button type="button" id="weVidSubmitBtn" style="margin-top:4px;padding:12px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:800;font-size:0.95rem;cursor:pointer;">Continue to Checkout (€149.00) →</button>';
+
   vm.appendChild(box);
   document.body.appendChild(vm);
-  document.getElementById("weCloseVidModal").onclick = () => { vm.style.display = "none"; };
-  document.getElementById("weVidSubmitBtn").onclick = () => {
-    if (!document.getElementById("weVidBrand").value.trim() || !document.getElementById("weVidUrl").value.trim() || !document.getElementById("weVidText").value.trim()) {
-      alert("Please fill in Company Name, Website Link, and Video Headline.");
-      return;
-    }
 
-    const parts = document.getElementById("weVidDur").value.split("|");
-    const months = Number(parts[0]) || 1;
-    const code = parts[1] || "";
+  let selM = 1, selC = "";
+  const subBtn = document.getElementById("weVidSubmitBtn");
+  box.querySelectorAll(".we-vdur").forEach((b) => {
+    b.onclick = () => {
+      box.querySelectorAll(".we-vdur").forEach((x) => { x.style.borderColor = "#cbd5e1"; x.style.background = "#f8fafc"; });
+      b.style.borderColor = "#059669";
+      b.style.background = "#ecfdf5";
+      selM = Number(b.dataset.m) || 1;
+      selC = b.dataset.c || "";
+      subBtn.textContent = "Continue to Checkout (" + b.dataset.p + ") →";
+    };
+  });
+
+  document.getElementById("weCloseVidModal").onclick = () => vm.remove();
+  subBtn.onclick = () => {
+    const brand = document.getElementById("weVidBrand").value.trim();
+    const url = document.getElementById("weVidUrl").value.trim();
+    const text = document.getElementById("weVidText").value.trim();
+    if (!brand || !url || !text) { alert("Please fill in Company Name, Website Link, and Video Headline."); return; }
     localStorage.setItem("we_pending_ad", JSON.stringify({
       slot: "video",
-      text: document.getElementById("weVidText").value.trim(),
-      url: document.getElementById("weVidUrl").value.trim(),
+      text: text,
+      url: url,
       logo: document.getElementById("weVidMedia").value.trim(),
-      months: months
+      months: selM
     }));
     let link = "https://buy.stripe" + ".com/fZu4gzb9if4oeyCfmn7wA08";
-    if (code) link += "?prefilled_promo_code=" + encodeURIComponent(code);
+    if (selC) link += "?prefilled_promo_code=" + encodeURIComponent(selC);
     window.location.href = link;
   };
 }
+
 
 function startDemoVideoBanner() {
   const boxes = document.querySelectorAll(".sponsor-box");
