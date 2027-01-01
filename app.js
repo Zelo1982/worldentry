@@ -2,9 +2,6 @@ const WORKER_URL = "https://" + "super-king-118d.zelo-oggy" + ".workers.dev";
 const STRIPE_PAYMENT_LINK = "https://buy.stripe" + ".com/6oU00j0uEg8sgGKfmn7wA03";
 const STRIPE_AD_LINK = "https://buy.stripe" + ".com/fZucN5elubScaim6PR7wA04";
 
-
-
-
 document.addEventListener("DOMContentLoaded", () => {
   renderBottomSections();
   initAiAssistant();
@@ -114,8 +111,6 @@ function initAiAssistant() {
     }
   });
 }
-
-
 function initChatForm() {
   const container = document.getElementById("chatFormContainer");
   if (!container) return;
@@ -128,6 +123,7 @@ function initChatForm() {
   const chatForm = document.getElementById("chatForm");
   if (chatForm) chatForm.addEventListener("submit", handleSendChat);
 }
+
 async function updateRealVisitorCounter() {
   const counterEl = document.getElementById("visitorCounter");
   try {
@@ -248,7 +244,6 @@ async function showDestinationWeather(destQuery) {
     wBox.style.display = "none";
   }
 }
-
 async function handleProtocolSearch(e) {
   e.preventDefault();
   const origin = document.getElementById("originInput").value.trim();
@@ -271,7 +266,7 @@ async function handleProtocolSearch(e) {
   const emergencyBox = document.getElementById("emergencyCardBox");
 
   resultsArea.classList.remove("hidden");
-    resultsArea.scrollIntoView({ behavior: "smooth", block: "start" });
+  resultsArea.scrollIntoView({ behavior: "smooth", block: "start" });
 
   showDestinationWeather(destination);
   securityBanner.className = "security-banner";
@@ -290,7 +285,7 @@ async function handleProtocolSearch(e) {
     securityText.textContent = data.securityAlert || "Standard entry rules apply.";
     freeOutput.textContent = data.freePreview || "";
     fullOutput.textContent = data.fullProtocol || "";
-        const unlockedUntil = parseInt(localStorage.getItem("we_unlocked_until") || "0", 10);
+    const unlockedUntil = parseInt(localStorage.getItem("we_unlocked_until") || "0", 10);
     const isPaidReturn = new URLSearchParams(window.location.search).get("unlocked") === "true";
     if (isPaidReturn) {
       localStorage.setItem("we_unlocked_until", String(Date.now() + 30 * 24 * 60 * 60 * 1000));
@@ -309,14 +304,13 @@ async function handleProtocolSearch(e) {
       document.getElementById("unlockedCard").classList.add("hidden");
     }
 
-
     if (emergencyBox) {
       emergencyBox.textContent = "🆘 EMERGENCY & EMBASSY CARD: " + (data.emergencyCard || "Local Police/Ambulance & nearest Embassy.");
     }
 
     if (formsBox) {
       formsBox.innerHTML = "";
-            if (Array.isArray(data.downloadForms)) {
+      if (Array.isArray(data.downloadForms)) {
         data.downloadForms.forEach((item) => {
           const a = document.createElement("a");
           let safeUrl = item.url || "#";
@@ -440,7 +434,7 @@ function openSponsorModal() {
   box.style.cssText = "background:#fff;max-width:460px;width:100%;border-radius:12px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,0.25);";
   const head = document.createElement("div");
   head.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;";
-  head.innerHTML = '<h3 style="margin:0;color:#0f172a;">Instant Ad Placement (30 Days)</h3>';
+  head.innerHTML = '<h3 style="margin:0;color:#0f172a;">Sponsored Ad Placement</h3>';
   const closeBtn = document.createElement("button");
   closeBtn.textContent = "✕";
   closeBtn.style.cssText = "border:none;background:none;font-size:1.3rem;cursor:pointer;";
@@ -448,8 +442,8 @@ function openSponsorModal() {
   head.appendChild(closeBtn);
 
   const info = document.createElement("p");
-  info.style.cssText = "font-size:0.84rem;color:#475569;margin-bottom:10px;";
-  info.textContent = "Enter company details below or click Auto-Write Ad:";
+  info.style.cssText = "font-size:0.84rem;color:#475569;margin-bottom:10px;line-height:1.45;";
+  info.textContent = "Choose 1, 3, 6 or 12 months on the next screen. Promo codes: 3MONTHS (15% off) | 6MONTHS (25% off) | 1YEAR (35% off)";
 
   const form = document.createElement("form");
   form.style.cssText = "display:flex;flex-direction:column;gap:8px;";
@@ -479,8 +473,11 @@ function openSponsorModal() {
 
   const slotSel = document.createElement("select");
   slotSel.style.cssText = st;
-      [["slot1", "Slot #1 — Top Banner (€79 / 30 days)"], ["slot2", "Slot #2 — Search Results (€99 / 30 days)"], ["slot3", "Slot #3 — Bottom Banner (€49 / 30 days)"]].forEach((o) => {
-
+  [
+    ["slot1", "Slot #1 — Top Banner (€99 / 30 days)"],
+    ["slot2", "Slot #2 — Inside Travel Results (€79 / 30 days)"],
+    ["slot3", "Slot #3 — Bottom Banner (€49 / 30 days)"]
+  ].forEach((o) => {
     const opt = document.createElement("option");
     opt.value = o[0];
     opt.textContent = o[1];
@@ -490,7 +487,7 @@ function openSponsorModal() {
   const payBtn = document.createElement("button");
   payBtn.type = "submit";
   payBtn.className = "btn-unlock";
-  payBtn.textContent = "Pay & Publish Ad Instantly";
+  payBtn.textContent = "Continue to Stripe Checkout →";
 
   aiBtn.onclick = async () => {
     if (!brandInp.value.trim()) return alert("Enter Company Name first.");
@@ -506,18 +503,14 @@ function openSponsorModal() {
   form.onsubmit = async (ev) => {
     ev.preventDefault();
     const pendingAd = { text: textInp.value.trim(), url: urlInp.value.trim(), slot: slotSel.value };
-          const adLinks = { slot1: "https://buy.stripe" + ".com/dRm5kDb9iaO8eyC6PR7wA07", slot2: "https://buy.stripe" + ".com/fZucN5elubScaim6PR7wA04", slot3: "https://buy.stripe" + ".com/28EfZh2CM3lG6267TV7wA05" };
-      const chosenLink = adLinks[slotSel.value] || STRIPE_AD_LINK;
-      if (chosenLink && chosenLink.startsWith("http")) {
-        window.location.href = chosenLink;
-
-      window.location.href = STRIPE_AD_LINK;
-    } else {
-      await fetch(WORKER_URL + "/ads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pendingAd) });
-      alert("Ad published automatically for 30 days!");
-      modal.style.display = "none";
-      loadActiveAds();
-    }
+    localStorage.setItem("we_pending_ad", JSON.stringify(pendingAd));
+    const adLinks = {
+      slot1: "https://buy.stripe" + ".com/fZucN5elubScaim6PR7wA04",
+      slot2: "https://buy.stripe" + ".com/eVqdR96T24pK9ei3DF7wA06",
+      slot3: "https://buy.stripe" + ".com/28EfZh2CM3lG6267TV7wA05"
+    };
+    const chosenLink = adLinks[slotSel.value] || STRIPE_AD_LINK;
+    window.location.href = chosenLink;
   };
 
   [brandInp, urlInp, aiBtn, textInp, slotSel, payBtn].forEach((el) => form.appendChild(el));
