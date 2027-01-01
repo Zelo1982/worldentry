@@ -406,26 +406,102 @@ function downloadCleanPdf() {
   win.print();
 }
 
+function startDemoVideoBanner() {
+  const boxes = document.querySelectorAll(".sponsor-box");
+  if (!boxes[0] || boxes[0].dataset.hasLiveAd === "1" || document.getElementById("weDemoVidCanvas")) return;
+  boxes[0].style.cssText = "background:#0f172a;color:#fff;border:2px solid #38bdf8;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(14,165,233,0.22);";
+  boxes[0].innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">' +
+    '<span style="font-size:0.68rem;font-weight:800;letter-spacing:0.8px;color:#38bdf8;">🎬 VIP VIDEO AD SLOT — €149 / 30 DAYS</span>' +
+    '<button type="button" onclick="openSponsorModal(\'video\')" style="background:#f59e0b;color:#0f172a;border:none;border-radius:6px;padding:4px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">Book Video Ad →</button>' +
+    '</div>' +
+    '<div onclick="openSponsorModal(\'video\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;">' +
+    '<canvas id="weDemoVidCanvas" width="110" height="54" style="border-radius:8px;border:1px solid #38bdf8;flex-shrink:0;"></canvas>' +
+    '<div style="flex:1;text-align:left;line-height:1.3;">' +
+    '<strong style="font-size:0.9rem;color:#fff;display:block;">Your Brand Video Ad Here</strong>' +
+    '<span style="font-size:0.76rem;color:#cbd5e1;">Auto-play MP4 banner for travelers, seafarers & nomads</span>' +
+    '</div></div>';
+
+  const cv = document.getElementById("weDemoVidCanvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  let t = 0;
+  setInterval(() => {
+    t += 0.08;
+    const g = ctx.createLinearGradient(0, 0, 110, 54);
+    g.addColorStop(0, "#0284c7");
+    g.addColorStop(1, "#0f172a");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 110, 54);
+    ctx.strokeStyle = "rgba(56,189,248,0.45)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= 110; x += 5) {
+      const y = 36 + Math.sin(x * 0.08 + t) * 5;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = "rgba(245,158,11,0.95)";
+    ctx.beginPath();
+    ctx.arc(24, 24, 11 + Math.sin(t * 2) * 1.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.moveTo(21, 19); ctx.lineTo(29, 24); ctx.lineTo(21, 29); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 9px sans-serif";
+    ctx.fillText("VIDEO AD", 42, 22);
+    ctx.fillStyle = "#fde047";
+    ctx.font = "bold 8px sans-serif";
+    ctx.fillText("PREVIEW", 42, 33);
+  }, 50);
+}
+
 async function loadActiveAds() {
+  startDemoVideoBanner();
   try {
     const res = await fetch(WORKER_URL + "/ads");
     if (!res.ok) return;
     const ads = await res.json();
     const boxes = document.querySelectorAll(".sponsor-box");
-    ["slot1", "slot2", "slot3"].forEach((key, idx) => {
+    const slotMap = { video: 0, slot1: 0, slot2: 1, slot3: 2 };
+    ["slot3", "slot2", "slot1", "video"].forEach((key) => {
+      const idx = slotMap[key];
       if (ads[key] && ads[key].text && boxes[idx]) {
+        boxes[idx].dataset.hasLiveAd = "1";
+        const mediaUrl = (ads[key].logo || "").trim();
+        let mediaHtml = "";
+        if (mediaUrl.startsWith("http")) {
+          if (/\.(mp4|webm|ogg)(\?|$)/i.test(mediaUrl)) {
+            mediaHtml = '<video src="' + escapeHtml(mediaUrl) + '" autoplay loop muted playsinline style="width:88px;height:52px;border-radius:8px;object-fit:cover;background:#000;flex-shrink:0;border:1px solid #38bdf8;"></video>';
+          } else {
+            mediaHtml = '<img src="' + escapeHtml(mediaUrl) + '" alt="Sponsor" style="width:48px;height:48px;border-radius:10px;object-fit:contain;background:#fff;padding:4px;flex-shrink:0;border:1px solid #e2e8f0;">';
+          }
+        }
+        boxes[idx].style.cssText = "background:#0f172a;color:#fff;border:1.5px solid #38bdf8;border-radius:14px;padding:12px 14px;";
         boxes[idx].innerHTML =
-          '<div class="sponsor-label">SPONSORED PARTNER</div>' +
-          '<p><strong>' + escapeHtml(ads[key].text) + '</strong> ' +
-          '<a href="' + escapeHtml(ads[key].url) + '" target="_blank" rel="noopener">Visit Partner →</a></p>';
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:6px;">' +
+          '<span style="font-size:0.7rem;font-weight:800;letter-spacing:0.8px;color:#93c5fd;text-transform:uppercase;">SPONSORED PARTNER</span>' +
+          '<button type="button" onclick="openSponsorModal()" style="background:#f59e0b;color:#0f172a;border:none;border-radius:6px;padding:4px 10px;font-size:0.75rem;font-weight:800;cursor:pointer;">📢 Advertise</button>' +
+          '</div>' +
+          '<a href="' + escapeHtml(ads[key].url) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;text-align:left;">' +
+          mediaHtml +
+          '<div style="flex:1;line-height:1.35;"><strong style="font-size:0.95rem;color:#fff;">' + escapeHtml(ads[key].text) + '</strong></div>' +
+          '<span style="background:#f59e0b;color:#0f172a;font-weight:800;font-size:0.8rem;padding:7px 11px;border-radius:8px;white-space:nowrap;">Open →</span>' +
+          '</a>';
       }
     });
   } catch (e) {}
 }
-
-function openSponsorModal() {
+function openSponsorModal(defaultSlot) {
   let modal = document.getElementById("sponsorModalBox");
-  if (modal) { modal.style.display = "flex"; return; }
+  if (modal) {
+    modal.style.display = "flex";
+    const sel = modal.querySelector("select");
+    if (sel && defaultSlot) { sel.value = defaultSlot; sel.dispatchEvent(new Event("change")); }
+    return;
+  }
 
   if (!document.getElementById("wePulseStyle")) {
     const stTag = document.createElement("style");
@@ -454,7 +530,7 @@ function openSponsorModal() {
   const st = "padding:10px;border:1px solid #cbd5e1;border-radius:8px;";
 
   const brandInp = document.createElement("input");
-  brandInp.placeholder = "Company / Brand Name";
+  brandInp.placeholder = "Company / Brand Name (e.g. Revolut, A1, Erste)";
   brandInp.required = true;
   brandInp.style.cssText = st;
 
@@ -464,6 +540,14 @@ function openSponsorModal() {
   urlInp.required = true;
   urlInp.style.cssText = st;
 
+  const logoInp = document.createElement("input");
+  logoInp.type = "url";
+  logoInp.placeholder = "Logo Image or MP4 Video URL (Optional)";
+  logoInp.style.cssText = st;
+
+  const logoNote = document.createElement("div");
+  logoNote.style.cssText = "font-size:0.74rem;color:#475569;margin-top:-3px;line-height:1.35;";
+  logoNote.innerHTML = 'Have a custom logo, banner, or MP4 video file? Paste its URL above or email it to <strong>zelo.oggy@gmail.com</strong> after checkout.';
   const aiBtn = document.createElement("button");
   aiBtn.type = "button";
   aiBtn.textContent = "✨ Auto-Write Ad Text For Me";
@@ -478,7 +562,8 @@ function openSponsorModal() {
   const slotSel = document.createElement("select");
   slotSel.style.cssText = st;
   [
-    ["slot1", "Slot #1 — Top Banner (€99 / 30 days)"],
+    ["video", "🎬 VIP Video Ad — Top Banner (€149 / 30 days)"],
+    ["slot1", "Slot #1 — Top Static Banner + Logo (€99 / 30 days)"],
     ["slot2", "Slot #2 — Inside Travel Results (€79 / 30 days)"],
     ["slot3", "Slot #3 — Bottom Banner (€49 / 30 days)"]
   ].forEach((o) => {
@@ -490,16 +575,16 @@ function openSponsorModal() {
 
   const durLabel = document.createElement("div");
   durLabel.style.cssText = "font-size:0.82rem;font-weight:700;color:#0f172a;margin-top:4px;";
-  durLabel.textContent = "🔥 Select Campaign Duration (Save up to 35%):";
+  durLabel.textContent = "🔥 Select Campaign Duration (Up to 35% OFF):";
 
   const durGrid = document.createElement("div");
   durGrid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:7px;";
 
   const durations = [
     { months: 1, disc: 0, code: "", label: "1 Month", badge: "Standard" },
-    { months: 3, disc: 0.15, code: "3MONTHS", label: "3 Months", badge: "SAVE 15%" },
-    { months: 6, disc: 0.25, code: "6MONTHS", label: "6 Months", badge: "SAVE 25%" },
-    { months: 12, disc: 0.35, code: "1YEAR", label: "12 Months", badge: "SAVE 35%" }
+    { months: 3, disc: 0.15, code: "3MONTHS", label: "3 Months", badge: "15% OFF" },
+    { months: 6, disc: 0.25, code: "6MONTHS", label: "6 Months", badge: "25% OFF" },
+    { months: 12, disc: 0.35, code: "1YEAR", label: "12 Months", badge: "35% OFF" }
   ];
   let selectedDur = durations[0];
   const durBtns = [];
@@ -508,7 +593,7 @@ function openSponsorModal() {
   totalBox.style.cssText = "background:#f0fdf4;border:1.5px solid #22c55e;border-radius:8px;padding:9px 12px;font-size:0.86rem;color:#14532d;font-weight:700;text-align:center;";
 
   const updateTotal = () => {
-    const basePrices = { slot1: 99, slot2: 79, slot3: 49 };
+    const basePrices = { video: 149, slot1: 99, slot2: 79, slot3: 49 };
     const base = basePrices[slotSel.value] || 99;
     const raw = base * selectedDur.months;
     const finalPrice = (raw * (1 - selectedDur.disc)).toFixed(2);
@@ -537,6 +622,7 @@ function openSponsorModal() {
   });
 
   slotSel.addEventListener("change", updateTotal);
+  slotSel.value = defaultSlot || "slot1";
   durBtns[0].click();
 
   const payBtn = document.createElement("button");
@@ -557,23 +643,24 @@ function openSponsorModal() {
 
   form.onsubmit = async (ev) => {
     ev.preventDefault();
-    const pendingAd = { text: textInp.value.trim(), url: urlInp.value.trim(), slot: slotSel.value, months: selectedDur.months };
+    const pendingAd = { text: textInp.value.trim(), url: urlInp.value.trim(), logo: logoInp.value.trim(), slot: slotSel.value, months: selectedDur.months };
     localStorage.setItem("we_pending_ad", JSON.stringify(pendingAd));
     const adLinks = {
+      video: "https://buy.stripe" + ".com/fZu4gzb9if4oeyCfmn7wA08",
       slot1: "https://buy.stripe" + ".com/fZucN5elubScaim6PR7wA04",
       slot2: "https://buy.stripe" + ".com/eVqdR96T24pK9ei3DF7wA06",
       slot3: "https://buy.stripe" + ".com/28EfZh2CM3lG6267TV7wA05"
     };
-    let chosenLink = adLinks[slotSel.value] || STRIPE_AD_LINK;
-    if (selectedDur.code) {
-      chosenLink += "?prefilled_promo_code=" + encodeURIComponent(selectedDur.code);
-    }
-    window.location.href = chosenLink;
+    const chosenLink = adLinks[slotSel.value] || STRIPE_AD_LINK;
+    const finalUrl = selectedDur.months > 1 ? chosenLink + "?prefilled_promo_code=" + encodeURIComponent(selectedDur.code) : chosenLink;
+    window.location.href = finalUrl;
   };
 
-  [brandInp, urlInp, aiBtn, textInp, slotSel, durLabel, durGrid, totalBox, payBtn].forEach((el) => form.appendChild(el));
+  [brandInp, urlInp, logoInp, logoNote, aiBtn, textInp, slotSel, durLabel, durGrid, totalBox, payBtn].forEach((el) => form.appendChild(el));
   box.append(head, form);
   modal.appendChild(box);
   document.body.appendChild(modal);
 }
 
+
+  
