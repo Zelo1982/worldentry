@@ -43,28 +43,63 @@ export default {
     }
 
 
-    if (url.pathname === "/ads" && request.method === "GET") {
-      const ads = env.CHAT_KV ? {
-        slot1: await env.CHAT_KV.get("ad_slot1", { type: "json" }),
-        slot2: await env.CHAT_KV.get("ad_slot2", { type: "json" }),
-        slot3: await env.CHAT_KV.get("ad_slot3", { type: "json" })
-      } : {};
+        if (url.pathname === "/ads" && request.method === "GET") {
+      const pickActive = async (slotKey) => {
+        if (!env.CHAT_KV) return null;
+        const raw = await env.CHAT_KV.get(slotKey);
+        if (!raw) return null;
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const active = parsed.filter((ad) => !ad.expires || Date.now() < ad.expires);
+            if (!active.length) return null;
+            const chosen = active[Math.floor(Math.random() * active.length)];
+            return chosen.text || null;
+          }
+          return raw;
+        } catch (e) {
+          return raw;
+        }
+      };
+      const ads = {
+        slot1: await pickActive("ad_slot1"),
+        slot2: await pickActive("ad_slot2"),
+        slot3: await pickActive("ad_slot3")
+      };
       return new Response(JSON.stringify(ads), { headers: { ...cors, "Content-Type": "application/json" } });
     }
 
     if (url.pathname === "/generate-ad" && request.method === "POST") {
       const b = await request.json();
-      const txt = await askGemini(env.GEMINI_API_KEY, `Write ONE short banner ad (max 135 chars, no quotes) for "${b.company}" (${b.url}) for travelers & seafarers.`, false);
-      return new Response(JSON.stringify({ text: txt.slice(0, 150) }), { headers: { ...cors, "Content-Type": "application/json" } });
+      const txt = await askGemini(env.GEMINI_API_KEY, `Write a catchy 1-sentence ad (max 110 chars) with link for: ${b.company || ""} - ${b.offer || ""} (${b.url || ""})`);
+      return new Response(JSON.stringify({ text: txt }), { headers: { ...cors, "Content-Type": "application/json" } });
     }
 
     if (url.pathname === "/ads" && request.method === "POST") {
       const b = await request.json();
       if (env.CHAT_KV && b.text) {
-        await env.CHAT_KV.put("ad_" + (b.slot || "slot1"), JSON.stringify({ text: String(b.text).slice(0, 160), url: String(b.url || "#").slice(0, 250) }), { expirationTtl: 2592000 });
+        const key = "ad_" + (b.slot || "slot1");
+        const existingRaw = await env.CHAT_KV.get(key);
+        let list = [];
+        try {
+          const parsed = existingRaw ? JSON.parse(existingRaw) : [];
+          list = Array.isArray(parsed) ? parsed.filter((ad) => !ad.expires || Date.now() < ad.expires) : (existingRaw ? [{ text: existingRaw }] : []);
+        } catch (e) {
+          list = existingRaw ? [{ text: existingRaw }] : [];
+        }
+        list.push({
+          text: String(b.text).trim(),
+          expires: Date.now() + 30 * 24 * 60 * 60 * 1000
+        });
+        await env.CHAT_KV.put(key, JSON.stringify(list));
+        ctx.waitUntil(fetch("https://" + "ntfy.sh/worldentry_admin_982", {
+          method: "POST",
+          body: `Nova REKLAMA aktivirana (${b.slot || "slot1"}, 30 dana): ${b.text}`
+        }));
       }
       return new Response(JSON.stringify({ ok: true }), { headers: { ...cors, "Content-Type": "application/json" } });
     }
+
 
     if (request.method !== "POST") return new Response(JSON.stringify({ status: "WorldEntry API Active" }), { headers: { ...cors, "Content-Type": "application/json" } });
 
