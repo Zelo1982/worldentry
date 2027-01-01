@@ -416,10 +416,10 @@ function startDemoVideoBanner() {
   vipBox.innerHTML =
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">' +
     '<span style="font-size:0.68rem;font-weight:800;letter-spacing:0.8px;color:#38bdf8;">🎬 VIP VIDEO AD SLOT — €149 / 30 DAYS</span>' +
-    '<button type="button" onclick="openSponsorModal(\'video\')" style="background:#f59e0b;color:#0f172a;border:none;border-radius:6px;padding:4px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">Book Video Ad →</button>' +
+    '<button type="button" onclick="openSponsorModal(\'video\')" style="background:#f59e0b;color:#0f172a;border:none;border-radius:6px;padding:4px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">Reserve Video Ad →</button>' +
     '</div>' +
     '<div id="weVipVideoBody" onclick="openSponsorModal(\'video\')" style="display:flex;align-items:center;gap:10px;cursor:pointer;">' +
-    '<canvas id="weDemoVidCanvas" width="110" height="54" style="border-radius:8px;border:1px solid #38bdf8;flex-shrink:0;"></canvas>' +
+    '<canvas id="weDemoVidCanvas" width="128" height="62" style="border-radius:8px;border:1.5px solid #f59e0b;flex-shrink:0;"></canvas>' +
     '<div style="flex:1;text-align:left;line-height:1.3;">' +
     '<strong style="font-size:0.9rem;color:#fff;display:block;">Your Brand Video Ad Here</strong>' +
     '<span style="font-size:0.76rem;color:#cbd5e1;">Auto-play MP4 banner for travelers, seafarers & nomads</span>' +
@@ -430,37 +430,49 @@ function startDemoVideoBanner() {
   const cv = document.getElementById("weDemoVidCanvas");
   if (!cv) return;
   const ctx = cv.getContext("2d");
-  let t = 0;
+  const slides = [
+    { top: "YOUR BRAND", bot: "VIDEO HERE", c1: "#0284c7", c2: "#0f172a" },
+    { top: "GLOBAL REACH", bot: "16 LANGUAGES", c1: "#059669", c2: "#064e3b" },
+    { top: "VIP VIDEO AD", bot: "€149 / MONTH", c1: "#b45309", c2: "#451a03" }
+  ];
+  let frame = 0;
   setInterval(() => {
-    t += 0.08;
-    const g = ctx.createLinearGradient(0, 0, 110, 54);
-    g.addColorStop(0, "#0284c7");
-    g.addColorStop(1, "#0f172a");
+    frame++;
+    const idx = Math.floor(frame / 45) % slides.length;
+    const s = slides[idx];
+    const progress = (frame % 45) / 45;
+    const g = ctx.createLinearGradient(0, 0, 128, 62);
+    g.addColorStop(0, s.c1);
+    g.addColorStop(1, s.c2);
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 110, 54);
-    ctx.strokeStyle = "rgba(56,189,248,0.45)";
-    ctx.lineWidth = 2;
+    ctx.fillRect(0, 0, 128, 62);
+
+    const sweepX = -30 + progress * 190;
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.fillRect(sweepX, 0, 22, 62);
+
+    ctx.fillStyle = "#f59e0b";
     ctx.beginPath();
-    for (let x = 0; x <= 110; x += 5) {
-      const y = 36 + Math.sin(x * 0.08 + t) * 5;
-      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-    ctx.fillStyle = "rgba(245,158,11,0.95)";
-    ctx.beginPath();
-    ctx.arc(24, 24, 11 + Math.sin(t * 2) * 1.5, 0, Math.PI * 2);
+    ctx.arc(20, 31, 11 + Math.sin(frame * 0.25) * 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
-    ctx.moveTo(21, 19); ctx.lineTo(29, 24); ctx.lineTo(21, 29); ctx.closePath();
+    ctx.moveTo(17, 25); ctx.lineTo(26, 31); ctx.lineTo(17, 37); ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 9px sans-serif";
-    ctx.fillText("VIDEO AD", 42, 22);
+
+    const offsetX = progress < 0.2 ? (1 - progress / 0.2) * 18 : 0;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 10px sans-serif";
+    ctx.fillText(s.top, 37 + offsetX, 27);
     ctx.fillStyle = "#fde047";
-    ctx.font = "bold 8px sans-serif";
-    ctx.fillText("PREVIEW", 42, 33);
-  }, 50);
+    ctx.font = "bold 9px sans-serif";
+    ctx.fillText(s.bot, 37 + offsetX, 41);
+
+    ctx.fillStyle = "rgba(255,255,255,0.25)";
+    ctx.fillRect(0, 58, 128, 4);
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(0, 58, 128 * progress, 4);
+  }, 45);
 }
 
 async function loadActiveAds() {
@@ -675,6 +687,7 @@ function openSponsorModal(defaultSlot) {
   document.body.appendChild(modal);
 }
 loadActiveAds();
+window.openSponsorModal = openSponsorModal;
 
 
   
