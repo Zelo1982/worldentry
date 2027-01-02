@@ -289,6 +289,13 @@
         secEl.parentNode.insertBefore(secEl, affBox);
       }
     }
+        var uCard = document.getElementById("unlockCard") || document.querySelector(".unlock-card");
+    var resArea = document.getElementById("resultsArea");
+    if (uCard && resArea && !uCard.dataset.movedUp) {
+      uCard.dataset.movedUp = "1";
+      resArea.insertBefore(uCard, resArea.children[1] || resArea.firstChild);
+    }
+
   }, 300);
 })();
 </script>
