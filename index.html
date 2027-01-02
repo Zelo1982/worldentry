@@ -248,22 +248,22 @@
   <script src="navigation.js"></script>
   <script src="formatter-download.js"></script>
 <script>
-window.addEventListener("DOMContentLoaded", function() {
+setTimeout(function() {
   if (!document.getElementById("weBottomNavBar")) {
     document.body.style.paddingBottom = "58px";
     var bBar = document.createElement("div");
     bBar.id = "weBottomNavBar";
-    bBar.style.cssText = "position:fixed;bottom:0;left:0;right:0;z-index:9600;background:rgba(15,23,42,0.97);backdrop-filter:blur(8px);border-top:2px solid #38bdf8;padding:8px 10px;display:flex;justify-content:space-around;align-items:center;gap:6px;box-shadow:0 -4px 16px rgba(0,0,0,0.3);";
+    bBar.style.cssText = "position:fixed;bottom:0;left:0;right:0;z-index:9600;background:rgba(15,23,42,0.97);backdrop-filter:blur(8px);border-top:2px solid #38bdf8;padding:8px 8px;display:flex;justify-content:space-around;align-items:center;gap:6px;box-shadow:0 -4px 16px rgba(0,0,0,0.3);";
     bBar.innerHTML =
-      '<button type="button" onclick="var el=document.getElementById(\'affiliateQuickBar\')||document.querySelector(\'.affiliate-bar\');if(el)el.scrollIntoView({behavior:\'smooth\'});" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:8px 6px;font-size:0.78rem;font-weight:800;cursor:pointer;">📶 eSIM</button>' +
-      '<button type="button" onclick="var el=document.getElementById(\'affiliateQuickBar\')||document.querySelector(\'.affiliate-bar\');if(el)el.scrollIntoView({behavior:\'smooth\'});" style="flex:1;background:#059669;color:#fff;border:none;border-radius:8px;padding:8px 6px;font-size:0.78rem;font-weight:800;cursor:pointer;">🛣️ Vignettes</button>' +
-      '<button type="button" onclick="var ch=document.getElementById(\'communityChat\');if(ch)ch.scrollIntoView({behavior:\'smooth\'});" style="flex:1;background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:8px 6px;font-size:0.78rem;font-weight:700;cursor:pointer;">💬 Live Chat</button>';
+      '<button type="button" onclick="var el=document.getElementById(\'affiliateQuickBar\')||document.querySelector(\'.affiliate-bar\');if(el)el.scrollIntoView({behavior:\'smooth\'});" style="flex:1;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:8px 4px;font-size:0.78rem;font-weight:800;cursor:pointer;">📶 eSIM</button>' +
+      '<button type="button" onclick="var el=document.getElementById(\'affiliateQuickBar\')||document.querySelector(\'.affiliate-bar\');if(el)el.scrollIntoView({behavior:\'smooth\'});" style="flex:1;background:#059669;color:#fff;border:none;border-radius:8px;padding:8px 4px;font-size:0.78rem;font-weight:800;cursor:pointer;">🛣️ Vignettes</button>' +
+      '<button type="button" onclick="var ch=document.getElementById(\'communityChat\');if(ch)ch.scrollIntoView({behavior:\'smooth\'});" style="flex:1;background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:8px 4px;font-size:0.78rem;font-weight:700;cursor:pointer;">💬 Chat</button>';
     document.body.appendChild(bBar);
   }
-  var formEl = document.querySelector("form");
-  var secEl = formEl ? formEl.closest("section") : null;
+  var pInp = document.querySelector("input, select");
+  var secEl = pInp ? pInp.closest("section, .card") : null;
   if (secEl && !document.getElementById("weFormHeaderBox")) {
-    secEl.style.cssText = "background:#ffffff;border:2px solid #0284c7;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(2,132,199,0.14);";
+    secEl.style.cssText = "background:#ffffff;border:2.5px solid #0284c7;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(2,132,199,0.16);";
     var hdr = document.createElement("div");
     hdr.id = "weFormHeaderBox";
     hdr.style.cssText = "background:linear-gradient(135deg,#0f172a,#0369a1);color:#fff;border-radius:12px;padding:14px;margin-bottom:14px;text-align:left;";
@@ -280,8 +280,9 @@ window.addEventListener("DOMContentLoaded", function() {
       secEl.parentNode.insertBefore(secEl, affBox);
     }
   }
-});
+}, 400);
 </script>
+
 
 </body>
 </html>
